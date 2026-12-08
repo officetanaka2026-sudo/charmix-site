@@ -4,8 +4,13 @@
   var yen = function (n) { return "¥" + n.toLocaleString("ja-JP"); };
   var state = { step: 1, base: null, picked: [], metal: "gold" };
   var charmById = {}; CHARMS.forEach(function (c) { charmById[c.id] = c; });
-  var imgs = {};
-  CHARMS.forEach(function (c) { var im = new Image(); im.src = c.file; imgs[c.id] = im; });
+  var imgs = {}, imgsB = {}, face = {};   // face[id] = 1 なら裏を見せる
+  CHARMS.forEach(function (c) {
+    var im = new Image(); im.src = c.file; imgs[c.id] = im;
+    if (c.back) { var ib = new Image(); ib.src = c.back; imgsB[c.id] = ib; }
+  });
+  function srcOf(id) { var c = charmById[id]; return face[id] && c.back ? c.back : c.file; }
+  function imgOf(id) { return face[id] && imgsB[id] ? imgsB[id] : imgs[id]; }
 
   // ===== mobile menu / footer =====
   $(".menu-toggle").addEventListener("click", function () {
@@ -114,11 +119,23 @@
       b.className = "bf-charm"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
       var rot = (hs % 41) - 20, sc = 0.82 + (hs % 17) / 100 * (c.scale || 1), dx = (hs % 13) - 6, dy = ((hs >> 3) % 13) - 6;
       b.innerHTML = '<img src="' + c.file + '" alt="' + c.name + '" draggable="false" style="transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + Math.min(sc, 1.05) + ')">';
-      b.querySelector("img").dataset.t = b.querySelector("img").style.transform;
+      if (c.back) {
+        var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "裏を見る"; fb.textContent = "↻";
+        fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+        fb.addEventListener("click", function (e) { e.stopPropagation(); flipShelf(c.id, b.querySelector("img")); });
+        b.appendChild(fb);
+      }
       b.addEventListener("pointerdown", function (e) { startDrag(e, c.id, b.querySelector("img"), "shelf"); });
       shelf.appendChild(b);
     });
     syncShelf();
+  }
+  function flipShelf(id, imgEl) {
+    var base = imgEl.style.transform;
+    imgEl.animate([{ transform: base + " rotateY(0deg)" }, { transform: base + " rotateY(90deg)" }], { duration: 160, easing: "ease-in" }).onfinish = function () {
+      face[id] = face[id] ? 0 : 1; imgEl.src = srcOf(id); renderPlate();
+      imgEl.animate([{ transform: base + " rotateY(-90deg)" }, { transform: base + " rotateY(0deg)" }], { duration: 180, easing: "ease-out" });
+    };
   }
   function syncShelf() {
     shelf.querySelectorAll(".bf-charm").forEach(function (b) { b.classList.toggle("is-picked", state.picked.indexOf(b.dataset.id) > -1); });
@@ -150,7 +167,7 @@
       var s = document.createElement("div"), id = state.picked[i];
       s.className = "bf-slot" + (id ? " has" : "");
       if (id) {
-        s.innerHTML = '<img src="' + charmById[id].file + '" alt="" draggable="false">'; s.title = "タップで戻す・外にドラッグでも戻せます";
+        s.innerHTML = '<img src="' + srcOf(id) + '" alt="" draggable="false">'; s.title = "タップで戻す・外にドラッグでも戻せます";
         s.addEventListener("pointerdown", (function (cid, el) { return function (e) { e.stopPropagation(); startDrag(e, cid, el.querySelector("img"), "tray"); }; })(id, s));
       }
       box.appendChild(s);
@@ -226,7 +243,7 @@
   var drag = null, ptr = { x: -999, y: -999, vx: 0, vy: 0, t: 0, down: false };
 
   function trayPos(i) { var col = i % 5, row = Math.floor(i / 5); return { x: 160 + col * 120, y: 780 + row * 110 }; }
-  function sizeOf(id) { var im = imgs[id], k = (charmById[id].scale || 1) * 90 / Math.max(im.naturalWidth || 1, im.naturalHeight || 1); return { w: (im.naturalWidth || 100) * k, h: (im.naturalHeight || 100) * k }; }
+  function sizeOf(id) { var im = imgOf(id), k = (charmById[id].scale || 1) * 100 / Math.max(im.naturalWidth || 1, im.naturalHeight || 1); return { w: (im.naturalWidth || 100) * k, h: (im.naturalHeight || 100) * k }; }
 
   function syncItems() {
     var cap = baseDef(state.base).capacity;
@@ -238,13 +255,14 @@
       var it = items.filter(function (x) { return x.id === id; })[0];
       if (!it) {
         var sz = sizeOf(id), tp = trayPos(idx);
-        it = { id: id, w: sz.w, h: sz.h, px: tp.x, py: tp.y, a: 0, av: 0, s: .75, mode: "tray", slot: -1, tray: idx, vx: 0 };
+        it = { id: id, w: sz.w, h: sz.h, px: tp.x, py: tp.y, a: 0, av: 0, s: .75, mode: "tray", slot: -1, tray: idx, vx: 0, fl: -1 };
         items.push(it);
       }
       it.tray = idx;
     });
   }
   function sizesRefresh() { items.forEach(function (it) { var sz = sizeOf(it.id); it.w = sz.w; it.h = sz.h; }); }
+  function flipItem(it) { if (!charmById[it.id].back || it.fl >= 0) return; it.fl = 0; it.swapped = false; }
   function target(it) {
     if (it.mode === "slot") { var g = geometry(state.base, slotOwner.length)[it.slot]; return { x: g.x, y: g.y, s: 1 }; }
     var t = trayPos(it.tray); return { x: t.x, y: t.y - it.h * .5 * .75, s: .75 };
@@ -257,6 +275,11 @@
       if (it.mode === "drag") { t = { x: drag.x - drag.ox, y: drag.y - drag.oy, s: 1.08 }; var k = Math.min(1, dt * 28); it.px += (t.x - it.px) * k; it.py += (t.y - it.py) * k; }
       else { t = target(it); var k2 = Math.min(1, dt * 13); it.px += (t.x - it.px) * k2; it.py += (t.y - it.py) * k2; }
       it.s += (t.s - it.s) * Math.min(1, dt * 14);
+      if (it.fl >= 0) {
+        it.fl += dt / 0.42;
+        if (it.fl >= .5 && !it.swapped) { face[it.id] = face[it.id] ? 0 : 1; var z = sizeOf(it.id); it.w = z.w; it.h = z.h; it.swapped = true; }
+        if (it.fl >= 1) it.fl = -1;
+      }
       var ax = ((it.px - ox) / Math.max(dt, 1e-3) - (it.vx || 0)) / Math.max(dt, 1e-3);
       it.vx = (it.px - ox) / Math.max(dt, 1e-3);
       ax = Math.max(-9000, Math.min(9000, ax));
@@ -299,8 +322,9 @@
     var order = items.slice().sort(function (a, b) { return (a.mode === "drag") - (b.mode === "drag") || (a.slot - b.slot); });
     order.forEach(function (it) {
       if (exportMode && it.mode !== "slot") return;
-      var im = imgs[it.id]; if (!im.complete || !im.naturalWidth) return;
+      var im = imgOf(it.id); if (!im.complete || !im.naturalWidth) im = imgs[it.id]; if (!im.complete || !im.naturalWidth) return;
       c.save(); c.translate(it.px, it.py); c.rotate(it.a); c.scale(it.s, it.s);
+      if (it.fl >= 0) c.scale(Math.max(0.04, Math.abs(Math.cos(it.fl * Math.PI))), 1);
       if (it.mode !== "tray") {
         c.beginPath(); c.arc(0, 4, 8, 0, 7); c.lineWidth = 3.4; c.strokeStyle = m.dark; c.stroke();
         c.lineWidth = 1; c.strokeStyle = m.light; c.stroke();
@@ -347,7 +371,7 @@
     var it = drag.it, from = drag.from, moved = Math.hypot(drag.x - drag.sx, drag.y - drag.sy), quick = performance.now() - drag.t < 300;
     var s = nearestSlot(drag.x - drag.ox, drag.y - drag.oy, 90);
     if (moved < 6 && quick) { // タップ：その場でゆらす
-      s = -2; it.av += (Math.random() < .5 ? -1 : 1) * 5;
+      s = -2; it.av += (Math.random() < .5 ? -1 : 1) * 5; flipItem(it);
     }
     if (s === -2) { put(it, from.mode === "slot" ? from.slot : -1, from); }
     else if (s >= 0) {
@@ -384,7 +408,7 @@
   $("#order").addEventListener("click", function () {
     var btn = this; if (!state.picked.length) return;
     btn.disabled = true; $("#orderNote").textContent = "決済ページを準備しています…";
-    var layout = items.map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null }; });
+    var layout = items.map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null, face: face[it.id] ? "back" : "front" }; });
     fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base: state.base, metal: state.metal, charms: layout }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
