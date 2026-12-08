@@ -19,12 +19,14 @@
   var METAL = { gold: { dark: "#A8832A", light: "#EBD684" }, silver: { dark: "#7D8087", light: "#E4E6EA" } };
   function baseDef(id) { return CFG.bases.filter(function (b) { return b.id === id; })[0]; }
 
+  var CARAB = { "carabiner-s": { cw: 64, ch: 104, bar: 400 }, "carabiner-l": { cw: 104, ch: 170, bar: 560 } };
   function geometry(id, n) {
     var slots = [], i;
     if (id === "bracelet") {
       for (i = 0; i < n; i++) { var t = (i + 1) / (n + 1); var by = 220 + 4 * 150 * t * (1 - t), dr = i % 2 ? 52 : 0; slots.push({ x: 100 + 600 * t, y: by + dr, by: by }); }
     } else {
-      for (i = 0; i < n; i++) slots.push({ x: 400 + (i - (n - 1) / 2) * (440 / Math.max(n - 1, 1)), y: 338 + (i % 2 ? 52 : 0), by: 338 });
+      var cb = CARAB[id], span = cb.bar - 80;
+      for (i = 0; i < n; i++) slots.push({ x: 400 + (i - (n - 1) / 2) * (span / Math.max(n - 1, 1)), y: 338 + (i % 2 ? 52 : 0), by: 338 });
     }
     return slots;
   }
@@ -60,13 +62,18 @@
       drawChainLine(c, pts, metal);
       [100, 700].forEach(function (x) { ctx.beginPath(); ctx.arc(x, 220, 12, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = m.dark; ctx.stroke(); });
     } else {
-      ctx.beginPath(); ctx.arc(400, 150, 50, 0, 7); ctx.lineWidth = 9; ctx.strokeStyle = m.dark; ctx.stroke();
+      var cb = CARAB[id], top = 80, x0 = 400 - cb.cw / 2;
+      ctx.lineJoin = "round";
+      rr(ctx, x0, top, cb.cw, cb.ch, cb.cw / 2); ctx.lineWidth = 10; ctx.strokeStyle = m.dark; ctx.stroke();
       ctx.lineWidth = 2.4; ctx.strokeStyle = m.light; ctx.stroke();
-      for (i = 0; i <= 50; i++) pts.push({ x: 400, y: 206 + (i / 50) * 112 });
+      // ゲート（開閉部）
+      ctx.fillStyle = "#F5F4F2"; ctx.fillRect(x0 + cb.cw - 8, top + cb.ch * .38, 16, cb.ch * .22);
+      ctx.fillStyle = m.dark; rr(ctx, x0 + cb.cw - 10, top + cb.ch * .36, 8, cb.ch * .26, 3); ctx.fill();
+      for (i = 0; i <= 50; i++) pts.push({ x: 400, y: top + cb.ch + 6 + (i / 50) * (332 - top - cb.ch - 6) });
       drawChainLine(c, pts, metal);
       var g = ctx.createLinearGradient(0, 322, 0, 346);
       g.addColorStop(0, m.light); g.addColorStop(1, m.dark);
-      ctx.fillStyle = g; rr(ctx, 160, 322, 480, 18, 9); ctx.fill();
+      ctx.fillStyle = g; rr(ctx, 400 - cb.bar / 2, 322, cb.bar, 18, 9); ctx.fill();
     }
     slots.forEach(function (s) {
       if (s.y > s.by) { var dp = []; for (var q = 0; q <= 8; q++) dp.push({ x: s.x, y: s.by + (s.y - s.by) * q / 8 }); drawChainLine(c, dp, metal, 12); }
@@ -82,11 +89,12 @@
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
   // ===== STEP 1: choose base =====
+  $("#charmPriceLead").textContent = yen(CFG.charmPrice) + "（税込）";
   var basesEl = $("#bases");
   CFG.bases.forEach(function (b) {
     var el = document.createElement("button");
-    el.className = "bf-base" + (b.available ? "" : " is-off");
-    el.innerHTML = '<canvas width="400" height="500"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
+    el.className = "bf-base";
+    el.innerHTML = '<canvas width="400" height="500"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + '</p><p class="p">' + yen(b.price) + "<small>（税込）</small></p>";
     var cv = el.querySelector("canvas"), c = cv.getContext("2d");
     c.scale(0.5, 0.5); drawBase(c, b.id, b.capacity, "gold", { preview: true });
     el.addEventListener("click", function () { selectBase(b.id); });
@@ -97,15 +105,18 @@
     renderShelf(); renderPlate(); go(2);
   }
 
-  // ===== STEP 2: choose charms =====
-  var shelf = $("#shelf");
+  // ===== STEP 2: 画面いっぱいのチャーム棚 + 動かせるトレー =====
+  var shelf = $("#shelf"), tray = $("#tray");
+  function hash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
   function renderShelf() {
     shelf.innerHTML = "";
     CHARMS.forEach(function (c) {
-      var b = document.createElement("button");
+      var b = document.createElement("button"), hs = hash(c.id);
       b.className = "bf-charm"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
-      b.innerHTML = '<img src="' + c.file + '" alt="' + c.name + '" loading="lazy">';
-      b.addEventListener("click", function () { toggleCharm(c.id, b); });
+      var rot = (hs % 41) - 20, sc = 0.82 + (hs % 17) / 100 * (c.scale || 1), dx = (hs % 13) - 6, dy = ((hs >> 3) % 13) - 6;
+      b.innerHTML = '<img src="' + c.file + '" alt="' + c.name + '" draggable="false" style="transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + Math.min(sc, 1.05) + ')">';
+      b.querySelector("img").dataset.t = b.querySelector("img").style.transform;
+      b.addEventListener("pointerdown", function (e) { startDrag(e, c.id, b.querySelector("img"), "shelf"); });
       shelf.appendChild(b);
     });
     syncShelf();
@@ -113,27 +124,23 @@
   function syncShelf() {
     shelf.querySelectorAll(".bf-charm").forEach(function (b) { b.classList.toggle("is-picked", state.picked.indexOf(b.dataset.id) > -1); });
   }
-  function toggleCharm(id, srcEl) {
-    var i = state.picked.indexOf(id), cap = baseDef(state.base).capacity;
-    if (i > -1) { state.picked.splice(i, 1); }
-    else {
-      if (state.picked.length >= cap) { flash($("#plateCount")); return; }
-      state.picked.push(id);
-      fly(srcEl.querySelector("img"), state.picked.length - 1);
-    }
-    syncShelf(); renderPlate();
+  function addCharm(id, fromImg) {
+    var cap = baseDef(state.base).capacity;
+    if (state.picked.indexOf(id) > -1) return;
+    if (state.picked.length >= cap) { flash(tray); return; }
+    state.picked.push(id); syncShelf(); renderPlate();
+    if (fromImg) fly(fromImg, state.picked.length - 1);
   }
-  function flash(el) { el.animate([{ opacity: 1 }, { opacity: .2 }, { opacity: 1 }], { duration: 400 }); }
+  function removeCharm(id) { var i = state.picked.indexOf(id); if (i > -1) state.picked.splice(i, 1); syncShelf(); renderPlate(); }
+  function flash(el) { el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 }); }
   function fly(imgEl, slotIdx) {
-    setTimeout(function () {
-      var target = $("#plateSlots").children[slotIdx]; if (!target || !imgEl.getBoundingClientRect) return;
-      var a = imgEl.getBoundingClientRect(), b = target.getBoundingClientRect();
-      var g = document.createElement("img"); g.src = imgEl.src; g.className = "bf-fly";
-      g.style.cssText += "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
-      document.body.appendChild(g);
-      var anim = g.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + (b.left - a.left + (b.width - a.width) / 2) + "px," + (b.top - a.top + (b.height - a.height) / 2) + "px) scale(" + (b.width / a.width * .85) + ")", opacity: .9 }], { duration: 420, easing: "cubic-bezier(.3,.7,.3,1)" });
-      anim.onfinish = function () { g.remove(); };
-    }, 0);
+    var target = $("#plateSlots").children[slotIdx]; if (!target) return;
+    var a = imgEl.getBoundingClientRect(), b = target.getBoundingClientRect();
+    var g = document.createElement("img"); g.src = imgEl.src; g.className = "bf-fly";
+    g.style.cssText += "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
+    document.body.appendChild(g);
+    var anim = g.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + (b.left - a.left + (b.width - a.width) / 2) + "px," + (b.top - a.top + (b.height - a.height) / 2) + "px) scale(" + (b.width / a.width * .85) + ")", opacity: .9 }], { duration: 380, easing: "cubic-bezier(.3,.7,.3,1)" });
+    anim.onfinish = function () { g.remove(); };
   }
   function renderPlate() {
     var def = baseDef(state.base), cap = def.capacity;
@@ -144,15 +151,72 @@
       var s = document.createElement("div"), id = state.picked[i];
       s.className = "bf-slot" + (id ? " has" : "");
       if (id) {
-        s.innerHTML = '<img src="' + charmById[id].file + '" alt="">'; s.title = "タップで戻す";
-        s.addEventListener("click", (function (cid) { return function () { toggleCharm(cid); }; })(id));
+        s.innerHTML = '<img src="' + charmById[id].file + '" alt="" draggable="false">'; s.title = "タップで戻す・外にドラッグでも戻せます";
+        s.addEventListener("pointerdown", (function (cid, el) { return function (e) { e.stopPropagation(); startDrag(e, cid, el.querySelector("img"), "tray"); }; })(id, s));
       }
       box.appendChild(s);
     }
-    var n = state.picked.length, base = CFG.prices.base, ch = CFG.prices.charm * n;
-    $("#pBase").textContent = yen(base); $("#pN").textContent = "× " + n; $("#pCharms").textContent = yen(ch); $("#pTotal").textContent = yen(base + ch);
-    $("#next2").disabled = n === 0;
+    $("#next2").disabled = state.picked.length === 0;
   }
+  // --- ドラッグ（マウス/ペン）。タッチはタップで出し入れ（スクロールを邪魔しないため） ---
+  var dg = null;
+  function overTray(x, y) { var r = tray.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+  function startDrag(e, id, imgEl, from) {
+    if (e.button > 0) return;
+    dg = { id: id, img: imgEl, from: from, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, touch: e.pointerType === "touch" };
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (trayDrag) { moveTray(e); return; }
+    if (!dg || dg.touch) return;
+    if (!dg.moved && Math.hypot(e.clientX - dg.x0, e.clientY - dg.y0) > 8) {
+      dg.moved = true;
+      var r = dg.img.getBoundingClientRect(), g = document.createElement("img");
+      g.src = dg.img.src; g.className = "bf-ghost"; g.style.width = Math.min(r.width, 130) + "px"; g.style.height = Math.min(r.height, 130) + "px";
+      document.body.appendChild(g); dg.ghost = g; document.body.classList.add("bf-dragging");
+      if (dg.from === "shelf") dg.img.parentNode.classList.add("is-lifted");
+    }
+    if (dg.moved) {
+      dg.ghost.style.left = e.clientX + "px"; dg.ghost.style.top = e.clientY + "px";
+      tray.classList.toggle("is-over", dg.from === "shelf" && overTray(e.clientX, e.clientY));
+    }
+  });
+  function endDrag(e, cancel) {
+    if (trayDrag) { trayDrag = null; tray.classList.remove("is-moving"); return; }
+    if (!dg) return;
+    var d = dg; dg = null;
+    document.body.classList.remove("bf-dragging"); tray.classList.remove("is-over");
+    var cell = d.from === "shelf" ? d.img.parentNode : null; if (cell) cell.classList.remove("is-lifted");
+    if (d.ghost) d.ghost.remove();
+    if (cancel) return;
+    if (d.moved) {
+      var inTray = overTray(e.clientX, e.clientY);
+      if (d.from === "shelf" && inTray) addCharm(d.id);
+      else if (d.from === "tray" && !inTray) removeCharm(d.id);
+    } else if (d.from === "shelf") { // クリック
+      if (state.picked.indexOf(d.id) > -1) removeCharm(d.id); else addCharm(d.id, d.img);
+    } else { removeCharm(d.id); }
+  }
+  document.addEventListener("pointerup", function (e) { endDrag(e, false); });
+  document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+
+  // --- トレーを画面のどこにでも動かせる ---
+  var trayDrag = null, trayPosSet = false;
+  function placeTrayDefault() {
+    if (trayPosSet) { clampTray(); return; }
+    var w = tray.offsetWidth, h = tray.offsetHeight;
+    tray.style.left = Math.max(8, (innerWidth - w) / 2) + "px"; tray.style.top = Math.max(60, innerHeight - h - 24) + "px"; trayPosSet = true;
+  }
+  function clampTray() {
+    var w = tray.offsetWidth, h = tray.offsetHeight, l = parseFloat(tray.style.left) || 0, t = parseFloat(tray.style.top) || 0;
+    tray.style.left = Math.min(Math.max(0, l), Math.max(0, innerWidth - w)) + "px"; tray.style.top = Math.min(Math.max(0, t), Math.max(0, innerHeight - h)) + "px";
+  }
+  tray.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button") || e.target.closest(".bf-slot.has")) return;
+    var r = tray.getBoundingClientRect();
+    trayDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; tray.classList.add("is-moving"); e.preventDefault();
+  });
+  function moveTray(e) { tray.style.left = (e.clientX - trayDrag.dx) + "px"; tray.style.top = (e.clientY - trayDrag.dy) + "px"; clampTray(); }
+  window.addEventListener("resize", function () { if (state.step === 2) clampTray(); });
   $("#back2").addEventListener("click", function () { go(1); });
   $("#next2").addEventListener("click", function () { go(3); });
 
@@ -305,19 +369,34 @@
   function updateStatus() {
     var placed = items.filter(function (i) { return i.mode === "slot" || i.mode === "drag"; }).length, left = items.length - placed;
     $("#status").textContent = left ? "トレーにあと " + left + " 個。ドラッグしてベースの●に近づけてください。" : (items.length ? "全部つきました。さわってゆらしたり、入れ替えたりできます。" : "");
-    var n = items.length, ch = CFG.prices.charm * n;
-    $("#sBase").textContent = yen(CFG.prices.base); $("#sN").textContent = "× " + n; $("#sCharms").textContent = yen(ch); $("#sTotal").textContent = yen(CFG.prices.base + ch);
-    $("#order").href = orderMail();
+    var def = baseDef(state.base), n = items.length, ch = CFG.charmPrice * n;
+    $("#sBaseName").textContent = def.name + "  " + def.ja; $("#sBase").textContent = yen(def.price);
+    $("#sN").textContent = "× " + n; $("#sCharms").textContent = yen(ch); $("#sTotal").textContent = yen(def.price + ch);
   }
   function orderMail() {
     var def = baseDef(state.base), n = state.picked.length;
     var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\nベース：" + def.ja + "（" + state.metal.toUpperCase() + "）\nチャーム（" + n + "個）：\n" +
       state.picked.map(function (id, i) { var it = items.filter(function (x) { return x.id === id; })[0]; return (i + 1) + ". " + charmById[id].name + (it && it.mode === "slot" ? "（位置 " + (it.slot + 1) + "）" : ""); }).join("\n") +
-      "\n\n合計：" + yen(CFG.prices.base + CFG.prices.charm * n) + "（税込）\n";
+      "\n\n合計：" + yen(def.price + CFG.charmPrice * n) + "（税込）\n";
     var to = (window.CHARMIX_INFO && CHARMIX_INFO.contact) || CFG.contact;
     return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
   }
-
+  // 注文：Stripe決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
+  $("#order").addEventListener("click", function () {
+    var btn = this; if (!state.picked.length) return;
+    btn.disabled = true; $("#orderNote").textContent = "決済ページを準備しています…";
+    var layout = items.map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null }; });
+    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base: state.base, metal: state.metal, charms: layout }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && res.j.url) { location.href = res.j.url; return; }
+        throw new Error(res.j && res.j.error || "unavailable");
+      })
+      .catch(function () {
+        btn.disabled = false;
+        $("#orderNote").innerHTML = '試作版のため、オンライン決済はまだ開通していません。<a href="' + orderMail() + '" style="text-decoration:underline">この内容をメールで相談する</a>';
+      });
+  });
   document.querySelectorAll("[data-metal]").forEach(function (b) {
     b.addEventListener("click", function () {
       state.metal = b.dataset.metal;
@@ -343,6 +422,8 @@
     state.step = n; running = n === 3 ? running : false;
     [1, 2, 3].forEach(function (i) { $("#step" + i).hidden = i !== n; });
     document.querySelectorAll("#steps li").forEach(function (li) { var i = +li.dataset.step; li.classList.toggle("is-current", i === n); li.classList.toggle("is-done", i < n); });
+    document.body.classList.toggle("bf-lock", n === 2);
+    if (n === 2) { placeTrayDefault(); }
     if (n === 3) { startStage(); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -350,6 +431,10 @@
     li.style.cursor = "pointer";
     li.addEventListener("click", function () { var i = +li.dataset.step; if (i === 1 || (i === 2 && state.base) || (i === 3 && state.base && state.picked.length)) go(i); });
   });
+
+  if (/[?&]paid=1/.test(location.search)) {
+    $("#step1 .bf-lead").innerHTML = "ご注文ありがとうございます。決済が完了しました。内容を確認のうえ、メールでご連絡します。";
+  }
 
   // debug hook for tests
   window.__bf = { state: state, items: function () { return items; }, geometry: geometry };

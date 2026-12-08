@@ -26,7 +26,6 @@
   </header>
 
   <main class="bf-main">
-    <p class="eyebrow">ONLINE CHARM BUFFET</p>
     <ol class="bf-steps" id="steps">
       <li class="is-current" data-step="1"><span>01</span> BASE</li>
       <li data-step="2"><span>02</span> CHARMS</li>
@@ -35,61 +34,60 @@
 
     <!-- STEP 1 -->
     <section class="bf-panel" id="step1">
+      <p class="bf-en">CHOOSE YOUR BASE</p>
       <h1 class="bf-h">ベースを選ぶ</h1>
-      <p class="bf-lead">まずは土台になるベースを選んでください。</p>
+      <p class="bf-lead">チャームは1個 <span id="charmPriceLead"></span>。まずは土台になるベースを選んでください。</p>
       <div class="bf-bases" id="bases"></div>
-    </section>
-
-    <!-- STEP 2 -->
-    <section class="bf-panel" id="step2" hidden>
-      <h1 class="bf-h">チャームを選ぶ</h1>
-      <p class="bf-lead">気になるチャームをタップして、プレートにのせていきます。もう一度タップで戻せます。</p>
-      <div class="bf-pick">
-        <div class="bf-shelf" id="shelf"></div>
-        <aside class="bf-plate" id="plate">
-          <div class="bf-plate-head"><span id="plateBase">BRACELET</span><span id="plateCount">0 / 8</span></div>
-          <div class="bf-slots" id="plateSlots"></div>
-          <div class="bf-price"><span>BASE</span><span id="pBase"></span></div>
-          <div class="bf-price"><span>CHARMS <em id="pN"></em></span><span id="pCharms"></span></div>
-          <div class="bf-price total"><span>TOTAL</span><span id="pTotal"></span></div>
-          <div class="bf-actions">
-            <button class="bf-btn ghost" id="back2">BACK</button>
-            <button class="bf-btn" id="next2" disabled>NEXT</button>
-          </div>
-        </aside>
-      </div>
     </section>
 
     <!-- STEP 3 -->
     <section class="bf-panel" id="step3" hidden>
+      <p class="bf-en">MAKE</p>
       <h1 class="bf-h">つけてみる</h1>
-      <p class="bf-lead">下のトレーのチャームをドラッグして、ベースに近づけるとつきます。つけたあとも動かせて、さわるとゆれます。</p>
-      <div class="bf-make">
-        <div class="bf-stage"><canvas id="stage" width="1200" height="1500" aria-label="チャームをベースにつける"></canvas></div>
-        <div class="bf-side">
-          <div class="bf-row">
-            <span class="bf-label">METAL</span>
-            <button class="bf-chip is-active" data-metal="gold">GOLD</button>
-            <button class="bf-chip" data-metal="silver">SILVER</button>
-          </div>
-          <div class="bf-row">
-            <button class="bf-btn ghost" id="auto">おまかせでつける</button>
-            <button class="bf-btn ghost" id="reset">全部はずす</button>
-          </div>
-          <p class="bf-status" id="status"></p>
-          <div class="bf-price"><span>BASE</span><span id="sBase"></span></div>
-          <div class="bf-price"><span>CHARMS <em id="sN"></em></span><span id="sCharms"></span></div>
-          <div class="bf-price total"><span>TOTAL</span><span id="sTotal"></span></div>
-          <div class="bf-actions">
-            <button class="bf-btn ghost" id="back3">BACK</button>
-            <button class="bf-btn ghost" id="save">画像を保存</button>
-          </div>
-          <a class="bf-btn wide" id="order" href="#">この内容で注文について相談する</a>
-          <p class="bf-note">※ 試作版です。オンラインでの決済は準備中のため、ボタンはメール相談に進みます。</p>
+      <p class="bf-lead">トレーのチャームをドラッグして、ベースの●に近づけるとつきます。つけたあとも動かせて、さわるとゆれます。</p>
+      <div class="bf-toolbar">
+        <div class="bf-row">
+          <span class="bf-label">METAL</span>
+          <button class="bf-chip is-active" data-metal="gold">GOLD</button>
+          <button class="bf-chip" data-metal="silver">SILVER</button>
+        </div>
+        <div class="bf-row">
+          <button class="bf-btn ghost" id="auto">おまかせでつける</button>
+          <button class="bf-btn ghost" id="reset">全部はずす</button>
+        </div>
+      </div>
+      <p class="bf-status" id="status"></p>
+      <div class="bf-stage"><canvas id="stage" width="1200" height="1500" aria-label="チャームをベースにつける"></canvas></div>
+
+      <div class="bf-summary" id="summary">
+        <p class="bf-en small">YOUR ORDER</p>
+        <div class="bf-price"><span id="sBaseName">BASE</span><span id="sBase"></span></div>
+        <div class="bf-price"><span>CHARMS <em id="sN"></em></span><span id="sCharms"></span></div>
+        <div class="bf-price total"><span>TOTAL<small>（税込）</small></span><span id="sTotal"></span></div>
+        <button class="bf-btn wide" id="order">この内容で注文する</button>
+        <p class="bf-note" id="orderNote"></p>
+        <div class="bf-actions">
+          <button class="bf-btn ghost" id="back3">← チャームを選び直す</button>
+          <button class="bf-btn ghost" id="save">画像を保存</button>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- STEP 2: 画面いっぱいのチャーム棚 + 動かせるトレー -->
+  <section class="bf-table" id="step2" hidden>
+    <div class="bf-bar">
+      <button class="bf-back" id="back2">← BACK</button>
+      <div class="bf-bar-t"><b>CHOOSE CHARMS</b><small>チャームを選ぶ</small></div>
+      <span class="bf-bar-n" id="plateBase"></span>
+    </div>
+    <div class="bf-shelf" id="shelf"></div>
+    <div class="bf-tray" id="tray">
+      <div class="bf-tray-head"><span>TRAY <small>ドラッグで移動</small></span><span id="plateCount">0 / 8</span></div>
+      <div class="bf-slots" id="plateSlots"></div>
+      <button class="bf-btn" id="next2" disabled>MAKE →</button>
+    </div>
+  </section>
 
   <footer class="footer">
     <nav class="foot-nav">

@@ -26,3 +26,6 @@ Stripe で商品ごとに「支払いリンク」を作り、data.js の `stripe
   - `python3 tools/charm_cutter.py 写真.jpg -o buffet/charms/new` → `preview.jpg` で認識結果（緑=OK、赤=要確認）を確認
 - `tools/make_charm_list.py` … `buffet/charms/` から `charms.js` を作り直す
 - `docs/撮影カット提案_…md` … 自作素材の撮影リスト
+
+### オンライン決済（準備済み・未開通）
+`api/checkout.js` が Stripe Checkout を作ります。Vercel の環境変数 `STRIPE_SECRET_KEY`（と任意で `SITE_URL`）を入れると、「この内容で注文する」ボタンが決済ページに進みます。未設定の間は「メールで相談」に切り替わります。送料・配送の扱いは未決定です。
