@@ -89,12 +89,11 @@
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
   // ===== STEP 1: choose base =====
-  $("#charmPriceLead").textContent = yen(CFG.charmPrice) + "（税込）";
   var basesEl = $("#bases");
   CFG.bases.forEach(function (b) {
     var el = document.createElement("button");
     el.className = "bf-base";
-    el.innerHTML = '<canvas width="400" height="500"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + '</p><p class="p">' + yen(b.price) + "<small>（税込）</small></p>";
+    el.innerHTML = '<canvas width="400" height="500"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
     var cv = el.querySelector("canvas"), c = cv.getContext("2d");
     c.scale(0.5, 0.5); drawBase(c, b.id, b.capacity, "gold", { preview: true });
     el.addEventListener("click", function () { selectBase(b.id); });
