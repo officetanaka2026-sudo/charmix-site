@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ONLINE CHARM BUFFET | CHARMIX</title>
+  <meta name="description" content="ベースを選んで、チャームを選んで、手で触るように組み立てる。CHARMIXのオンラインチャームビュッフェ。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="buffet/buffet.css">
+</head>
+<body class="bf">
+  <header class="header">
+    <a href="index.html" class="logo">CHARMIX</a>
+    <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav">
+      <a href="index.html">HOME</a>
+      <a href="event.html">EVENT</a>
+      <a href="buffet.html">ONLINE BUFFET</a>
+      <a class="js-contact" href="mailto:spmdrk0118@gmail.com">CONTACT</a>
+    </nav>
+  </header>
+
+  <main class="bf-main">
+    <p class="eyebrow">ONLINE CHARM BUFFET</p>
+    <ol class="bf-steps" id="steps">
+      <li class="is-current" data-step="1"><span>01</span> BASE</li>
+      <li data-step="2"><span>02</span> CHARMS</li>
+      <li data-step="3"><span>03</span> MAKE</li>
+    </ol>
+
+    <!-- STEP 1 -->
+    <section class="bf-panel" id="step1">
+      <h1 class="bf-h">ベースを選ぶ</h1>
+      <p class="bf-lead">まずは土台になるベースを選んでください。</p>
+      <div class="bf-bases" id="bases"></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="bf-panel" id="step2" hidden>
+      <h1 class="bf-h">チャームを選ぶ</h1>
+      <p class="bf-lead">気になるチャームをタップして、プレートにのせていきます。もう一度タップで戻せます。</p>
+      <div class="bf-pick">
+        <div class="bf-shelf" id="shelf"></div>
+        <aside class="bf-plate" id="plate">
+          <div class="bf-plate-head"><span id="plateBase">BRACELET</span><span id="plateCount">0 / 8</span></div>
+          <div class="bf-slots" id="plateSlots"></div>
+          <div class="bf-price"><span>BASE</span><span id="pBase"></span></div>
+          <div class="bf-price"><span>CHARMS <em id="pN"></em></span><span id="pCharms"></span></div>
+          <div class="bf-price total"><span>TOTAL</span><span id="pTotal"></span></div>
+          <div class="bf-actions">
+            <button class="bf-btn ghost" id="back2">BACK</button>
+            <button class="bf-btn" id="next2" disabled>NEXT</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="bf-panel" id="step3" hidden>
+      <h1 class="bf-h">つけてみる</h1>
+      <p class="bf-lead">下のトレーのチャームをドラッグして、ベースに近づけるとつきます。つけたあとも動かせて、さわるとゆれます。</p>
+      <div class="bf-make">
+        <div class="bf-stage"><canvas id="stage" width="1200" height="1500" aria-label="チャームをベースにつける"></canvas></div>
+        <div class="bf-side">
+          <div class="bf-row">
+            <span class="bf-label">METAL</span>
+            <button class="bf-chip is-active" data-metal="gold">GOLD</button>
+            <button class="bf-chip" data-metal="silver">SILVER</button>
+          </div>
+          <div class="bf-row">
+            <button class="bf-btn ghost" id="auto">おまかせでつける</button>
+            <button class="bf-btn ghost" id="reset">全部はずす</button>
+          </div>
+          <p class="bf-status" id="status"></p>
+          <div class="bf-price"><span>BASE</span><span id="sBase"></span></div>
+          <div class="bf-price"><span>CHARMS <em id="sN"></em></span><span id="sCharms"></span></div>
+          <div class="bf-price total"><span>TOTAL</span><span id="sTotal"></span></div>
+          <div class="bf-actions">
+            <button class="bf-btn ghost" id="back3">BACK</button>
+            <button class="bf-btn ghost" id="save">画像を保存</button>
+          </div>
+          <a class="bf-btn wide" id="order" href="#">この内容で注文について相談する</a>
+          <p class="bf-note">※ 試作版です。オンラインでの決済は準備中のため、ボタンはメール相談に進みます。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <nav class="foot-nav">
+      <a href="event.html">EVENT</a>
+      <a class="js-contact" href="mailto:spmdrk0118@gmail.com">CONTACT</a>
+    </nav>
+    <p class="copy">© <span id="year"></span> - CHARMIX</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="buffet/config.js"></script>
+  <script src="buffet/charms.js"></script>
+  <script src="buffet/buffet.js"></script>
+</body>
+</html>

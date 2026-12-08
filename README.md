@@ -17,3 +17,12 @@ Stripe で商品ごとに「支払いリンク」を作り、data.js の `stripe
 ## デザイン候補
 `/designs/` に5つの候補があります（キャンディー／雲／アメコミ／洗練ブランド／ステッカー）。
 決まったら、そのデザインをトップページ（index.html）にします。
+
+## オンラインチャームビュッフェ（試作）
+- ページ: `buffet.html`（ベース選択 → チャーム選択 → つけてみる）。まだトップのメニューには出していません（noindex）。
+- `buffet/config.js` … 価格・ベースの種類・各ベースにのせられる数
+- `buffet/charms.js` … チャーム一覧（画像は `buffet/charms/`）。いまは仮の図形です
+- `tools/charm_cutter.py` … 1枚の写真から約50個を自動で切り出して透明PNGにする（`pip install pillow numpy`）
+  - `python3 tools/charm_cutter.py 写真.jpg -o buffet/charms/new` → `preview.jpg` で認識結果（緑=OK、赤=要確認）を確認
+- `tools/make_charm_list.py` … `buffet/charms/` から `charms.js` を作り直す
+- `docs/撮影カット提案_…md` … 自作素材の撮影リスト

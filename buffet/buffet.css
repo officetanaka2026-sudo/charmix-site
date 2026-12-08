@@ -1,0 +1,81 @@
+/* ONLINE CHARM BUFFET — site.css（白・黒・余白）の続き */
+.bf-main { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; }
+.bf-main .eyebrow { text-align: center; margin-bottom: 20px; }
+.bf-steps { list-style: none; display: flex; justify-content: center; gap: 40px; padding: 0; margin: 0 0 56px; font-family: var(--en); font-size: 11px; letter-spacing: .28em; color: var(--muted); }
+.bf-steps li { padding-bottom: 8px; border-bottom: 1px solid transparent; }
+.bf-steps li span { margin-right: 6px; }
+.bf-steps li.is-current { color: var(--ink); border-bottom-color: var(--ink); }
+.bf-steps li.is-done { color: var(--ink); }
+.bf-panel[hidden] { display: none; }
+.bf-h { font-family: var(--ja); font-weight: 300; font-size: 20px; letter-spacing: .24em; text-align: center; margin: 0 0 8px; }
+.bf-lead { text-align: center; color: var(--muted); margin: 0 0 48px; }
+
+/* buttons */
+.bf-btn { display: inline-block; text-align: center; font-family: var(--en); font-size: 11px; letter-spacing: .24em; padding: 14px 36px; border: 1px solid var(--ink); background: var(--ink); color: #fff; transition: background .3s, color .3s, opacity .3s; }
+.bf-btn:hover:not(:disabled) { background: #fff; color: var(--ink); }
+.bf-btn.ghost { background: #fff; color: var(--ink); }
+.bf-btn.ghost:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.bf-btn:disabled { opacity: .3; cursor: default; }
+.bf-btn.wide { display: block; width: 100%; margin-top: 20px; padding: 16px 12px; letter-spacing: .12em; font-family: var(--ja); }
+.bf-chip { font-family: var(--en); font-size: 11px; letter-spacing: .2em; color: var(--muted); padding: 2px 2px 4px; border-bottom: 1px solid transparent; }
+.bf-chip.is-active { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* step 1 */
+.bf-bases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.bf-base { text-align: center; position: relative; }
+.bf-base canvas { width: 100%; aspect-ratio: 4 / 5; background: var(--soft); transition: background .3s; display: block; }
+.bf-base:not(.is-off):hover canvas { background: #ECEAE6; }
+.bf-base .n { font-family: var(--en); font-size: 12px; letter-spacing: .2em; margin: 14px 0 0; }
+.bf-base .j { color: var(--muted); font-size: 11px; margin: 0; }
+.bf-base.is-off { opacity: .45; pointer-events: none; }
+.bf-base.is-off .n::after { content: " — COMING SOON"; font-size: 9px; color: var(--muted); }
+
+/* step 2 */
+.bf-pick { display: grid; grid-template-columns: 1fr 320px; gap: 48px; align-items: start; }
+.bf-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.bf-charm { position: relative; aspect-ratio: 1; background: var(--soft); display: flex; align-items: center; justify-content: center; padding: 14px; transition: background .25s, opacity .25s; }
+.bf-charm img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; transition: transform .35s; }
+.bf-charm:hover img { transform: scale(1.08) rotate(-3deg); }
+.bf-charm.is-picked { background: #fff; outline: 1px solid var(--ink); }
+.bf-charm.is-picked img { opacity: .35; }
+.bf-charm.is-picked::after { content: "✓"; position: absolute; right: 8px; top: 4px; font-size: 11px; }
+.bf-plate { position: sticky; top: 90px; border: 1px solid var(--line); padding: 24px; background: #fff; }
+.bf-plate-head { display: flex; justify-content: space-between; font-family: var(--en); font-size: 11px; letter-spacing: .2em; margin-bottom: 16px; }
+.bf-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+.bf-slot { aspect-ratio: 1; border: 1px dashed #CFCFCF; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 6px; background: var(--soft); }
+.bf-slot.has { border-style: solid; border-color: transparent; cursor: pointer; }
+.bf-slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.bf-price { display: flex; justify-content: space-between; font-family: var(--en); font-size: 12px; letter-spacing: .1em; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.bf-price em { font-style: normal; color: var(--muted); }
+.bf-price.total { border-bottom: 0; font-size: 14px; padding-top: 12px; }
+.bf-actions { display: flex; gap: 8px; margin-top: 20px; }
+.bf-actions .bf-btn { flex: 1; padding: 14px 8px; }
+
+/* step 3 */
+.bf-make { display: grid; grid-template-columns: minmax(0, 560px) 1fr; gap: 56px; justify-content: center; align-items: start; }
+.bf-stage { background: var(--soft); width: 100%; max-width: max(320px, calc((100vh - 96px) * .8)); }
+.bf-stage canvas { display: block; width: 100%; aspect-ratio: 4 / 5; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.bf-stage canvas.is-grab { cursor: grabbing; }
+.bf-side { max-width: 360px; }
+.bf-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; }
+.bf-row .bf-btn { padding: 12px 18px; }
+.bf-label { font-family: var(--en); font-size: 10px; letter-spacing: .3em; color: var(--muted); }
+.bf-status { min-height: 3em; color: var(--muted); margin: 8px 0 20px; }
+.bf-note { color: var(--muted); font-size: 11px; line-height: 1.9; margin: 14px 0 0; }
+
+.bf-fly { position: fixed; z-index: 50; pointer-events: none; object-fit: contain; }
+
+@media (max-width: 900px) {
+  .bf-bases { grid-template-columns: repeat(2, 1fr); }
+  .bf-pick { grid-template-columns: 1fr; gap: 24px; }
+  .bf-plate { position: sticky; top: 56px; order: -1; padding: 14px; z-index: 5; }
+  .bf-plate .bf-slots { grid-template-columns: repeat(8, 1fr); margin-bottom: 10px; }
+  .bf-plate .bf-price:not(.total) { display: none; }
+  .bf-plate .bf-actions { margin-top: 10px; }
+  .bf-make { grid-template-columns: 1fr; gap: 28px; }
+  .bf-side { max-width: none; }
+}
+@media (max-width: 760px) {
+  .bf-main { padding: 36px 12px 0; }
+  .bf-steps { gap: 22px; margin-bottom: 36px; }
+}
