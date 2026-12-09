@@ -56,7 +56,7 @@ body.bf-lock { overflow: hidden; }
 body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
 
 /* 開閉できるトレー（ベースにつけながら選ぶ） */
-.bf-dock { position: fixed; z-index: 60; width: min(560px, calc(100vw - 16px)); background: #fff; border: 1px solid #D9D6D0; border-radius: 20px; box-shadow: 0 18px 44px rgba(0,0,0,.2); overflow: hidden; touch-action: none; }
+.bf-dock { position: fixed; z-index: 60; width: min(560px, calc(100vw - 16px), calc((100vh - 190px) * 1.05)); background: #fff; border: 1px solid #D9D6D0; border-radius: 20px; box-shadow: 0 18px 44px rgba(0,0,0,.2); overflow: hidden; touch-action: none; }
 .bf-dock.is-moving { box-shadow: 0 28px 56px rgba(0,0,0,.28); }
 .bf-dock-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 18px; cursor: grab; -webkit-user-select: none; user-select: none; }
 .bf-dock.is-moving .bf-dock-head { cursor: grabbing; }
@@ -66,6 +66,10 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-dock .bf-btn { padding: 10px 18px; }
 .bf-dock-body { padding: 0 10px 10px; }
 .bf-dock.is-closed .bf-dock-body { display: none; }
+.bf-dock.is-closed { width: auto; border-radius: 16px; }
+.bf-dock.is-closed .bf-dock-head { padding: 8px 8px 8px 14px; gap: 8px; }
+.bf-dock.is-closed .bf-dock-t { flex: none; white-space: nowrap; }
+.bf-dock.is-closed .bf-btn, .bf-dock.is-closed .bf-dock-toggle { white-space: nowrap; padding: 8px 12px; }
 .bf-dock-stage { background: var(--soft); border-radius: 12px; overflow: hidden; min-height: 120px; }
 .bf-dock-hint { margin: 8px 8px 0; font-size: 10px; line-height: 1.7; color: var(--muted); }
 .bf-gl { display: block; width: 100%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }

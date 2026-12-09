@@ -14,7 +14,7 @@
   if (window.CHARMIX_INFO && CHARMIX_INFO.contact) document.querySelectorAll(".js-contact").forEach(function (a) { a.href = CHARMIX_INFO.contact; });
 
   // ===== geometry (canvas logical size 800 x 1000) =====
-  var W = 800, H = 600;
+  var W = 800, H = 760, BASE_H = 600, TRAY_Y = 612;   // 上：ベース、下：トレー（8枠）
   var METAL = { gold: { dark: "#A8832A", light: "#EBD684" }, silver: { dark: "#7D8087", light: "#E4E6EA" } };
   function baseDef(id) { return CFG.bases.filter(function (b) { return b.id === id; })[0]; }
 
@@ -157,10 +157,18 @@
   }
 
   // ===== メインのエンジン（トレーの中・MAKE画面で共用。1つの3D画面を移動して使う） =====
-  var E = { ready: false, items: [], slotOwner: [], hot: -1, running: false, mount: null, last: 0, drag: null };
+  // チャームの居場所：mode "slot"=チェーンについている / "tray"=トレーの枠に置いてある / "drag"=持っている
+  var E = { ready: false, items: [], slotOwner: [], trayOwner: [], hot: null, running: false, mount: null, last: 0, drag: null };
   var bgCanvas = document.createElement("canvas"), SC = 1.5; bgCanvas.width = W * SC; bgCanvas.height = H * SC;
   var renderer, camera, scene, bgTex, ringMat, raycaster, ptr = { x: -999, y: -999, vx: 0, t: 0 };
   var tapInfo = { id: null, t: 0 };
+  var TRAY_S = .62;   // トレー内の表示倍率
+
+  function wellsNow() {
+    var n = E.trayOwner.length, out = [], x0 = 40, wdt = W - 80, step = wdt / Math.max(n, 1);
+    for (var i = 0; i < n; i++) out.push({ x: x0 + step * (i + .5), y: TRAY_Y + 68 });
+    return out;
+  }
 
   function initEngine() {
     renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -186,17 +194,27 @@
     renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "auto";
   }
   function paintBg() {
-    var c = bgCanvas.getContext("2d");
+    var c = bgCanvas.getContext("2d"), hot = E.hot;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
     c.setTransform(SC, 0, 0, SC, 0, 0);
-    drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: E.hot });
+    drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1 });
+    // トレー（置き場）
+    c.fillStyle = "#FFFFFF"; rr(c, 24, TRAY_Y, W - 48, 138, 18); c.fill();
+    c.lineWidth = 2; c.strokeStyle = "#E4E1DB"; c.stroke();
+    c.fillStyle = "#9A9A9A"; c.font = "300 15px Jost, sans-serif"; c.fillText("TRAY", 44, TRAY_Y + 26);
+    wellsNow().forEach(function (w, i) {
+      var on = hot && hot.t === "well" && hot.i === i;
+      c.beginPath(); c.arc(w.x, w.y, 40, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
+      c.lineWidth = on ? 3 : 1.5; c.strokeStyle = on ? "#1A1A1A" : "#E1DED8"; c.stroke();
+    });
     bgTex.needsUpdate = true;
     ringMat.color.set(METAL[state.metal].dark);
   }
   E.setBase = function () {
     E.items.forEach(function (it) { scene.remove(it.g); }); E.items = [];
-    E.slotOwner = []; for (var i = 0; i < baseDef(state.base).capacity; i++) E.slotOwner.push(null);
-    E.hot = -1; paintBg();
+    var cap = baseDef(state.base).capacity; E.slotOwner = []; E.trayOwner = [];
+    for (var i = 0; i < cap; i++) { E.slotOwner.push(null); E.trayOwner.push(null); }
+    E.hot = null; paintBg();
   };
   E.attach = function (mount) {
     if (!E.ready) return;
@@ -208,69 +226,98 @@
   E.stop = function () { E.running = false; };
 
   function slotsNow() { return geometry(state.base, E.slotOwner.length); }
-  function freeSlotOrder() {
-    var n = E.slotOwner.length, mid = (n - 1) / 2, o = [];
+  function freeOrder(owner, center) {
+    var n = owner.length, mid = (n - 1) / 2, o = [];
     for (var i = 0; i < n; i++) o.push(i);
-    return o.sort(function (a, b) { return Math.abs(a - mid) - Math.abs(b - mid) || a - b; });
+    if (center) o.sort(function (a, b) { return Math.abs(a - mid) - Math.abs(b - mid) || a - b; });
+    return o.filter(function (i) { return !owner[i]; });
   }
-  function nearestSlot(x, y, r, freeOnly, ignore) {
-    var g = slotsNow(), best = -1, bd = r;
-    g.forEach(function (s, i) {
-      if (freeOnly && E.slotOwner[i] && E.slotOwner[i] !== ignore) return;
+  function nearestIn(list, owner, x, y, r, freeOnly, ignore) {
+    var best = -1, bd = r;
+    list.forEach(function (s, i) {
+      if (freeOnly && owner[i] && owner[i] !== ignore) return;
       var d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = i; }
     });
     return best;
   }
+  function nearestSlot(x, y, r, freeOnly, ignore) { return nearestIn(slotsNow(), E.slotOwner, x, y, r, freeOnly, ignore); }
+  function nearestWell(x, y, r, freeOnly, ignore) { return nearestIn(wellsNow(), E.trayOwner, x, y, r, freeOnly, ignore); }
   function toLogical(cx, cy) { var r = renderer.domElement.getBoundingClientRect(); return { x: (cx - r.left) * W / r.width, y: (cy - r.top) * H / r.height, inside: cx >= r.left - 8 && cx <= r.right + 8 && cy >= r.top - 8 && cy <= r.bottom + 8 }; }
-  E.hotAt = function (cx, cy) {
-    var p = toLogical(cx, cy), s = p.inside ? nearestSlot(p.x, p.y, 130, true) : -1;
-    if (s !== E.hot) { E.hot = s; paintBg(); }
-  };
-  E.clearHot = function () { if (E.hot !== -1) { E.hot = -1; paintBg(); } };
+  // 画面の点から「落とせる場所」を探す（上半分=チェーン、下=トレー）
+  function dropTarget(p, ax, ay, ignore, freeOnly) {
+    if (!p.inside) return null;
+    if (p.y >= TRAY_Y - 10) { var w = nearestWell(p.x, p.y, 90, freeOnly, ignore); return w >= 0 ? { t: "well", i: w } : null; }
+    var s = nearestSlot(ax, ay, 170, freeOnly, ignore); return s >= 0 ? { t: "slot", i: s } : null;
+  }
+  function setHot(h) { var a = E.hot, same = (!a && !h) || (a && h && a.t === h.t && a.i === h.i); if (!same) { E.hot = h; paintBg(); } }
+  E.hotAt = function (cx, cy) { var p = toLogical(cx, cy); setHot(dropTarget(p, p.x, p.y, null, true)); };
+  E.clearHot = function () { setHot(null); };
   E.has = function (id) { return E.items.some(function (i) { return i.id === id; }); };
 
-  // チャームを追加。opts.at = 画面座標（そこに近い空きスロットへ）。なければ中央から順に
+  // チャームを追加。opts.at = 画面座標（チェーンの上ならそこへ、トレーの上ならトレーへ）。なければトレーの空きへ
   E.add = function (id, opts) {
     opts = opts || {};
-    var slot = -1;
-    if (opts.at) { var p = toLogical(opts.at.x, opts.at.y); slot = nearestSlot(p.x, p.y, 1e9, true); }
-    else { var fo = freeSlotOrder(); for (var k = 0; k < fo.length; k++) if (!E.slotOwner[fo[k]]) { slot = fo[k]; break; } }
-    if (slot < 0) return false;
+    var where = null;
+    if (opts.at) { var p = toLogical(opts.at.x, opts.at.y); where = dropTarget(p, p.x, p.y, null, true); }
+    if (!where) { var fw = freeOrder(E.trayOwner, false); if (fw.length) where = { t: "well", i: fw[0] }; else { var fs = freeOrder(E.slotOwner, true); if (fs.length) where = { t: "slot", i: fs[0] }; } }
+    if (!where) return false;
     var d = charmDims(id), grp = new THREE.Group(), inner = buildCharm(id);
     inner.position.y = -(10 + d.h / 2); grp.add(inner);
     var ring = new THREE.Mesh(new THREE.TorusGeometry(8, 1.9, 8, 20), ringMat); ring.position.y = -3; grp.add(ring);
-    var g = slotsNow()[slot], it = { id: id, g: grp, inner: inner, w: d.w, h: d.h, px: g.x, py: g.y - (E.visibleNow() ? 170 : 0), a: 0, av: 0, s: .7, ry: face[id] ? Math.PI : 0, ryT: face[id] ? Math.PI : 0, slot: slot, mode: "slot", vx: 0 };
+    var it = { id: id, g: grp, inner: inner, ring: ring, w: d.w, h: d.h, px: 0, py: 0, a: 0, av: 0, s: .5, ry: face[id] ? Math.PI : 0, ryT: face[id] ? Math.PI : 0, mode: "tray", slot: -1, well: -1, vx: 0 };
     grp.userData.item = it; inner.traverse(function (o) { o.userData.item = it; });
-    E.items.push(it); E.slotOwner[slot] = it; scene.add(grp); applyItem(it);
+    E.items.push(it); scene.add(grp);
+    placeAt(it, where.t, where.i);
+    var tg = targetOf(it); it.px = tg.x; it.py = tg.y - (E.visibleNow() ? 170 : 0); applyItem(it);
     return true;
   };
   E.visibleNow = function () { return E.mount && E.mount.offsetParent !== null && E.running; };
+  function placeAt(it, t, i) {
+    it.mode = t === "slot" ? "slot" : "tray";
+    if (t === "slot") { it.slot = i; it.well = -1; E.slotOwner[i] = it; } else { it.well = i; it.slot = -1; E.trayOwner[i] = it; }
+  }
+  function release(it) { if (it.slot >= 0 && E.slotOwner[it.slot] === it) E.slotOwner[it.slot] = null; if (it.well >= 0 && E.trayOwner[it.well] === it) E.trayOwner[it.well] = null; }
+  function targetOf(it) {
+    if (it.mode === "slot") { var g = slotsNow()[it.slot]; return { x: g.x, y: g.y, s: 1 }; }
+    var w = wellsNow()[it.well]; return { x: w.x, y: w.y - (10 + it.h / 2) * TRAY_S, s: TRAY_S };
+  }
   E.remove = function (it, animate) {
-    if (E.slotOwner[it.slot] === it) E.slotOwner[it.slot] = null;
+    release(it);
     E.items.splice(E.items.indexOf(it), 1);
     if (animate) { it.dying = 1; E.dying = (E.dying || []).concat([it]); } else scene.remove(it.g);
   };
   E.removeId = function (id) { E.items.filter(function (i) { return i.id === id; }).forEach(function (i) { E.remove(i, true); }); };
-  E.clear = function () { E.items.slice().forEach(function (i) { E.remove(i, true); }); };
-  E.flip = function (it) { it.ryT += Math.PI; if (charmById[it.id].back) face[it.id] = face[it.id] ? 0 : 1; renderDockThumbsHook(); };
-  function renderDockThumbsHook() { syncShelf(); }
+  E.toTrayAll = function () {                      // チェーンのチャームを全部トレーへ
+    E.items.filter(function (i) { return i.mode === "slot"; }).forEach(function (it) {
+      var fw = freeOrder(E.trayOwner, false); if (!fw.length) return;
+      release(it); placeAt(it, "well", fw[0]); it.av += 3;
+    });
+  };
+  E.autoAttach = function () {                     // トレーのチャームを、中央から順にチェーンへ
+    E.items.filter(function (i) { return i.mode === "tray"; }).sort(function (a, b) { return a.well - b.well; }).forEach(function (it) {
+      var fs = freeOrder(E.slotOwner, true); if (!fs.length) return;
+      release(it); placeAt(it, "slot", fs[0]);
+    });
+  };
+  E.flip = function (it) { it.ryT += Math.PI; if (charmById[it.id].back) face[it.id] = face[it.id] ? 0 : 1; syncShelf(); };
 
   function applyItem(it) {
-    it.g.position.set(it.px, -it.py, it.mode === "drag" ? 60 : 4 + it.slot * 2);
+    it.g.position.set(it.px, -it.py, it.mode === "drag" ? 60 : 4 + (it.mode === "slot" ? it.slot : it.well) * 2);
     it.g.rotation.z = -it.a; it.g.scale.setScalar(it.s); it.inner.rotation.y = it.ry;
+    it.ring.visible = it.mode !== "tray";
   }
   function stepItems(dt) {
     E.items.forEach(function (it) {
       var ox = it.px, t;
       if (it.mode === "drag") { t = { x: E.drag.x - E.drag.ox, y: E.drag.y - E.drag.oy, s: 1.1 }; var k = Math.min(1, dt * 28); it.px += (t.x - it.px) * k; it.py += (t.y - it.py) * k; }
-      else { var g = slotsNow()[it.slot]; t = { x: g.x, y: g.y, s: 1 }; var k2 = Math.min(1, dt * 12); it.px += (t.x - it.px) * k2; it.py += (t.y - it.py) * k2; }
+      else { t = targetOf(it); var k2 = Math.min(1, dt * 12); it.px += (t.x - it.px) * k2; it.py += (t.y - it.py) * k2; }
       it.s += (t.s - it.s) * Math.min(1, dt * 12);
       it.ry += (it.ryT - it.ry) * Math.min(1, dt * 9);
       var ax = ((it.px - ox) / Math.max(dt, 1e-3) - (it.vx || 0)) / Math.max(dt, 1e-3);
       it.vx = (it.px - ox) / Math.max(dt, 1e-3);
       ax = Math.max(-9000, Math.min(9000, ax));
-      var L = Math.max(46, it.h * .55), gr = 2600;
-      it.av += (-(gr / L) * Math.sin(it.a) - (ax / L) * Math.cos(it.a) - 2.4 * it.av) * dt; it.a += it.av * dt;
+      var L = Math.max(46, it.h * .55), gr = 2600, kRest = it.mode === "tray" ? 80 : 0;
+      it.av += (-(gr / L) * Math.sin(it.a) - (ax / L) * Math.cos(it.a) - kRest * it.a - (it.mode === "tray" ? 12 : 2.4) * it.av) * dt; it.a += it.av * dt;
       if (it.a > 1.4) { it.a = 1.4; it.av *= -.3; } if (it.a < -1.4) { it.a = -1.4; it.av *= -.3; }
       applyItem(it);
     });
@@ -278,6 +325,7 @@
     E.dying = (E.dying || []).filter(function (i) { return i.dying > 0; });
     if (ptr.t && performance.now() - ptr.t < 60 && !E.drag) {
       E.items.forEach(function (it) {
+        if (it.mode !== "slot") return;
         var d = Math.hypot(ptr.x - it.px, ptr.y - (it.py + it.h * .5)), R = it.h * .7 + 40;
         if (d < R) it.av += -ptr.vx * 0.0016 * (1 - d / R) * dt * 60;
       });
@@ -301,8 +349,8 @@
     var it = pickItem(e.clientX, e.clientY); if (!it) return;
     var p = toLogical(e.clientX, e.clientY);
     renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.classList.add("is-grab");
-    E.drag = { it: it, x: p.x, y: p.y, ox: p.x - it.px, oy: p.y - it.py, sx: p.x, sy: p.y, t: performance.now(), from: it.slot };
-    it.mode = "drag"; E.slotOwner[it.slot] = null; e.preventDefault();
+    E.drag = { it: it, x: p.x, y: p.y, ox: p.x - it.px, oy: p.y - it.py, sx: p.x, sy: p.y, t: performance.now(), from: { mode: it.mode, slot: it.slot, well: it.well } };
+    release(it); it.mode = "drag"; e.preventDefault();
   }
   function onMove(e) {
     var p = toLogical(e.clientX, e.clientY), now = performance.now();
@@ -310,29 +358,27 @@
     ptr.x = p.x; ptr.y = p.y; ptr.t = now;
     if (E.drag) {
       E.drag.x = p.x; E.drag.y = p.y;
-      var s = p.inside ? nearestSlot(p.x - E.drag.ox, p.y - E.drag.oy, 110, false, E.drag.it) : -1;
-      if (s !== E.hot) { E.hot = s; paintBg(); }
+      setHot(dropTarget(p, p.x - E.drag.ox, p.y - E.drag.oy, E.drag.it, false));
       renderer.domElement.classList.toggle("is-out", !p.inside);
     }
   }
   function onUp(e) {
     var d = E.drag; if (!d) return; E.drag = null;
     var it = d.it, p = toLogical(e.clientX, e.clientY), moved = Math.hypot(d.x - d.sx, d.y - d.sy), quick = performance.now() - d.t < 320;
-    renderer.domElement.classList.remove("is-grab", "is-out"); E.hot = -1; paintBg();
-    it.mode = "slot";
+    renderer.domElement.classList.remove("is-grab", "is-out"); setHot(null);
+    var origin = d.from.mode === "slot" ? { t: "slot", i: d.from.slot } : { t: "well", i: d.from.well };
     if (moved < 6 && quick) {                       // タップ：裏返す／ダブルタップ：3Dで見る
-      E.slotOwner[d.from] = it; it.av += (Math.random() < .5 ? -1 : 1) * 4;
+      placeAt(it, origin.t, origin.i); it.av += (Math.random() < .5 ? -1 : 1) * 4;
       var now = performance.now();
       if (tapInfo.id === it.id && now - tapInfo.t < 380) { E.flip(it); openViewer(it.id); tapInfo.id = null; }
       else { E.flip(it); tapInfo.id = it.id; tapInfo.t = now; }
       return;
     }
-    if (!p.inside) { pickedRemove(it.id); return; }  // 外に出したら戻す
-    var s = nearestSlot(p.x - d.ox, p.y - d.oy, 110, false, it);
-    if (s < 0) s = d.from;
-    var other = E.slotOwner[s];
-    if (other && other !== it) { other.slot = d.from; E.slotOwner[d.from] = other; }
-    it.slot = s; E.slotOwner[s] = it;
+    if (!p.inside) { pickedRemove(it.id); return; }  // 外に出したら棚に戻す
+    var tg = dropTarget(p, p.x - d.ox, p.y - d.oy, it, false) || origin;
+    var owner = tg.t === "slot" ? E.slotOwner : E.trayOwner, other = owner[tg.i];
+    if (other && other !== it) { release(other); placeAt(other, origin.t, origin.i); }
+    placeAt(it, tg.t, tg.i);
   }
   function pickedRemove(id) {
     var i = state.picked.indexOf(id); if (i > -1) state.picked.splice(i, 1);
@@ -374,7 +420,7 @@
   }
   function renderCount() {
     var def = baseDef(state.base);
-    $("#plateBase").textContent = def.name;
+    
     $("#plateCount").textContent = state.picked.length + " / " + def.capacity;
     $("#next2").disabled = state.picked.length === 0;
   }
@@ -390,7 +436,7 @@
 
   // --- ドラッグ（マウス/ペン）。タッチはタップで追加（スクロールを邪魔しないため） ---
   var dg = null;
-  function overDockStage(x, y) { if (!dockOpen) return false; var r = $("#dockStage").getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+  function overDockStage(x, y) { var r = (dockOpen ? $("#dockStage") : $("#dockHead")).getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
   function startDrag(e, id, imgEl) {
     if (e.button > 0) return;
     dg = { id: id, img: imgEl, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, touch: e.pointerType === "touch" };
@@ -406,7 +452,7 @@
     }
     if (dg.moved) {
       dg.ghost.style.left = e.clientX + "px"; dg.ghost.style.top = e.clientY + "px";
-      if (overDockStage(e.clientX, e.clientY) && state.picked.indexOf(dg.id) < 0) E.hotAt(e.clientX, e.clientY); else if (E.ready) E.clearHot();
+      if (overDockStage(e.clientX, e.clientY) && state.picked.indexOf(dg.id) < 0) { if (dockOpen) E.hotAt(e.clientX, e.clientY); } else if (E.ready) E.clearHot();
     }
   });
   function endDrag(e, cancel) {
@@ -416,7 +462,7 @@
     document.body.classList.remove("bf-dragging"); d.img.parentNode.classList.remove("is-lifted");
     if (d.ghost) d.ghost.remove(); if (E.ready) E.clearHot();
     if (cancel) return;
-    if (d.moved) { if (overDockStage(e.clientX, e.clientY)) pickedAdd(d.id, { x: e.clientX, y: e.clientY }); }
+    if (d.moved) { if (overDockStage(e.clientX, e.clientY)) pickedAdd(d.id, dockOpen ? { x: e.clientX, y: e.clientY } : null); }
     else if (state.picked.indexOf(d.id) > -1) pickedRemove(d.id);     // タップ：つけ外し
     else pickedAdd(d.id, null, d.img);
   }
@@ -424,10 +470,9 @@
   document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
 
   // --- トレー（開閉・移動） ---
-  var dockDrag = null, dockOpen = true, dockPlaced = false;
+  var dockDrag = null, dockOpen = false, dockPlaced = false;
   function placeDock() {
-    var w = dock.offsetWidth, h = dock.offsetHeight;
-    if (!dockPlaced) { dock.style.left = Math.max(8, (innerWidth - w) / 2) + "px"; dock.style.top = Math.max(60, innerHeight - h - 16) + "px"; dockPlaced = true; }
+    if (!dockPlaced) { dock.style.left = "0px"; dock.style.top = "0px"; var w = dock.offsetWidth, h = dock.offsetHeight; dock.style.left = Math.max(8, innerWidth - w - 16) + "px"; dock.style.top = Math.max(60, innerHeight - h - 16) + "px"; dockPlaced = true; }
     clampDock();
   }
   function clampDock() {
@@ -440,8 +485,13 @@
   });
   function moveDock(e) { dock.style.left = (e.clientX - dockDrag.dx) + "px"; dock.style.top = (e.clientY - dockDrag.dy) + "px"; clampDock(); }
   function setDockOpen(open) {
+    var r = dock.getBoundingClientRect(), had = dockPlaced && r.width > 0;
     dockOpen = open; dock.classList.toggle("is-closed", !open);
     $("#dockToggle").textContent = open ? "閉じる ▾" : "開く ▴"; $("#dockToggle").setAttribute("aria-expanded", open);
+    if (had) {   // 右下の角を基準に、縦横に広がる／縮む
+      var w = dock.offsetWidth, h = dock.offsetHeight;
+      dock.style.left = (r.right - w) + "px"; dock.style.top = (r.bottom - h) + "px";
+    }
     if (open) { E.attach($("#dockStage")); } else { E.stop(); }
     clampDock();
   }
@@ -498,15 +548,15 @@
     var def = baseDef(state.base), n = state.picked.length, ch = CFG.charmPrice * n;
     $("#sBaseName").textContent = def.name + "  " + def.ja; $("#sBase").textContent = yen(def.price);
     $("#sN").textContent = "× " + n; $("#sCharms").textContent = yen(ch); $("#sTotal").textContent = yen(def.price + ch);
-    $("#status").textContent = n ? "ドラッグで入れ替え、タップで裏返し、ダブルタップで3D。外に出すとはずれます。" : "チャームを選んでください。";
+    $("#status").textContent = n ? "チャームをドラッグして、チェーンにつけたりトレーに戻したり。タップで裏返し、ダブルタップで3D。" : "チャームを選んでください。";
   }
   function orderLayout() {
-    return E.items.slice().sort(function (a, b) { return a.slot - b.slot; }).map(function (it) { return { id: it.id, slot: it.slot, face: face[it.id] ? "back" : "front" }; });
+    return E.items.slice().sort(function (a, b) { return (a.mode === "slot" ? a.slot : 99 + a.well) - (b.mode === "slot" ? b.slot : 99 + b.well); }).map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null, face: face[it.id] ? "back" : "front" }; });
   }
   function orderMail() {
     var def = baseDef(state.base), lay = orderLayout();
     var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\nベース：" + def.ja + "（" + state.metal.toUpperCase() + "）\nチャーム（" + lay.length + "個）：\n" +
-      lay.map(function (l, i) { return (i + 1) + ". " + charmById[l.id].name + "（位置 " + (l.slot + 1) + "・" + (l.face === "back" ? "裏" : "表") + "）"; }).join("\n") +
+      lay.map(function (l, i) { return (i + 1) + ". " + charmById[l.id].name + "（" + (l.slot === null ? "トレー" : "位置 " + (l.slot + 1)) + "・" + (l.face === "back" ? "裏" : "表") + "）"; }).join("\n") +
       "\n\n合計：" + yen(def.price + CFG.charmPrice * lay.length) + "（税込）\n";
     var to = (window.CHARMIX_INFO && CHARMIX_INFO.contact) || CFG.contact;
     return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
@@ -530,11 +580,12 @@
       if (E.ready) paintBg();
     });
   });
-  $("#reset").addEventListener("click", function () { state.picked.slice().forEach(pickedRemove); updateSummary(); });
+  $("#reset").addEventListener("click", function () { E.toTrayAll(); });
+  $("#auto").addEventListener("click", function () { E.autoAttach(); });
   $("#back3").addEventListener("click", function () { go(2); });
   $("#save").addEventListener("click", function () {
     if (!E.ready) return;
-    var keepHot = E.hot; E.hot = -1; paintBg(); renderer.render(scene, camera);
+    setHot(null); renderer.render(scene, camera);
     renderer.domElement.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "charmix-my-charm.png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
   });
 
@@ -547,7 +598,7 @@
     document.body.classList.toggle("bf-lock", n === 2);
     if (n === 1) E.stop && E.stop();
     if (n === 2) {
-      threeP.then(function () { if (!E.ready) initEngine(); if (!E.slotOwner.length) E.setBase(); placeDock(); setDockOpen(dockOpen); placeDock(); });
+      threeP.then(function () { if (!E.ready) initEngine(); if (!E.slotOwner.length) E.setBase(); setDockOpen(dockOpen); placeDock(); });
     }
     if (n === 3) {
       threeP.then(function () { if (!E.ready) initEngine(); E.attach($("#stageMount")); updateSummary(); });
