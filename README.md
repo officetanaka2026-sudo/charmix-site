@@ -29,3 +29,6 @@ Stripe で商品ごとに「支払いリンク」を作り、data.js の `stripe
 
 ### オンライン決済（準備済み・未開通）
 `api/checkout.js` が Stripe Checkout を作ります。Vercel の環境変数 `STRIPE_SECRET_KEY`（と任意で `SITE_URL`）を入れると、「この内容で注文する」ボタンが決済ページに進みます。未設定の間は「メールで相談」に切り替わります。送料・配送の扱いは未決定です。
+
+### 3Dチャーム
+`tools/charm_shapes.py` が各チャームの透明部分から輪郭（穴も）を取り、`charms.js` に `shape`（輪郭）・`edge`（側面の色）・`thick`（厚み）を書き込みます。サイトは表の写真・裏の写真・輪郭を押し出した側面で、厚みのある板としてThree.js（`buffet/vendor/`）で描きます。厚みを変えたいものは `tools/charm_thickness.json`（例 `{"ch-005": 0.3}`）。立体物（車・バッグ・卵など）は板では限界があるので、将来は多視点写真→3D生成で本物の3Dモデルに差し替える想定です。

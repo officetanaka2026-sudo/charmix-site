@@ -44,7 +44,7 @@
     <section class="bf-panel" id="step3" hidden>
       <p class="bf-en">MAKE</p>
       <h1 class="bf-h">つけてみる</h1>
-      <p class="bf-lead">トレーのチャームをドラッグして、ベースの●に近づけるとつきます。つけたあとも動かせて、さわるとゆれます。チャームをタップすると裏返ります。</p>
+      <p class="bf-lead">つけたチャームはドラッグで入れ替えられます。タップで裏返り、ダブルタップで3Dで回して見られます。</p>
       <div class="bf-toolbar">
         <div class="bf-row">
           <span class="bf-label">METAL</span>
@@ -52,12 +52,11 @@
           <button class="bf-chip" data-metal="silver">SILVER</button>
         </div>
         <div class="bf-row">
-          <button class="bf-btn ghost" id="auto">おまかせでつける</button>
           <button class="bf-btn ghost" id="reset">全部はずす</button>
         </div>
       </div>
       <p class="bf-status" id="status"></p>
-      <div class="bf-stage"><canvas id="stage" width="1200" height="1500" aria-label="チャームをベースにつける"></canvas></div>
+      <div class="bf-stage" id="stageMount"></div>
 
       <div class="bf-summary" id="summary">
         <p class="bf-en small">YOUR ORDER</p>
@@ -74,7 +73,7 @@
     </section>
   </main>
 
-  <!-- STEP 2: 画面いっぱいのチャーム棚 + 動かせるトレー -->
+  <!-- STEP 2: 画面いっぱいのチャーム棚 + 開閉できるトレー（ベースにつけながら選ぶ） -->
   <section class="bf-table" id="step2" hidden>
     <div class="bf-bar">
       <button class="bf-back" id="back2">← BACK</button>
@@ -82,12 +81,29 @@
       <span class="bf-bar-n" id="plateBase"></span>
     </div>
     <div class="bf-shelf" id="shelf"></div>
-    <div class="bf-tray" id="tray">
-      <div class="bf-tray-head"><span>TRAY</span><span id="plateCount">0 / 8</span></div>
-      <div class="bf-slots" id="plateSlots"></div>
-      <button class="bf-btn" id="next2" disabled>MAKE →</button>
+    <div class="bf-dock" id="dock">
+      <div class="bf-dock-head" id="dockHead">
+        <span class="bf-dock-t">TRAY <em id="plateCount">0 / 8</em></span>
+        <button class="bf-dock-toggle" id="dockToggle" aria-expanded="true">閉じる ▾</button>
+        <button class="bf-btn" id="next2" disabled>MAKE →</button>
+      </div>
+      <div class="bf-dock-body" id="dockBody"><div class="bf-dock-stage" id="dockStage"></div>
+        <p class="bf-dock-hint">チャームをドラッグしてベースにつけます（タップでおまかせ）。つけたものはドラッグで入れ替え、外に出すと戻ります。</p></div>
     </div>
   </section>
+
+  <!-- 3Dビューア -->
+  <div class="bf-viewer" id="viewer" hidden>
+    <div class="bf-viewer-box">
+      <button class="bf-viewer-x" id="viewerX" aria-label="閉じる">×</button>
+      <div class="bf-viewer-cv" id="viewerCv"></div>
+      <div class="bf-viewer-bar">
+        <button class="bf-chip is-active" data-vface="0">表</button>
+        <button class="bf-chip" data-vface="1" id="vBackBtn">裏</button>
+        <span class="bf-viewer-note">ドラッグで回転</span>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <nav class="foot-nav">
