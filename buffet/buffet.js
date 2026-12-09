@@ -1,0 +1,616 @@
+(function () {
+  var CFG = window.CHARMIX_BUFFET, CHARMS = window.CHARMIX_CHARMS || [];
+  var $ = function (s) { return document.querySelector(s); };
+  var yen = function (n) { return "¥" + n.toLocaleString("ja-JP"); };
+  var state = { step: 1, base: null, picked: [], metal: "gold" };
+  var charmById = {}; CHARMS.forEach(function (c) { charmById[c.id] = c; });
+  var face = {};   // face[id] = 1 なら裏を見せる（裏の写真があるチャームのみ）
+
+  // ===== mobile menu / footer =====
+  $(".menu-toggle").addEventListener("click", function () {
+    this.setAttribute("aria-expanded", document.body.classList.toggle("menu-open"));
+  });
+  $("#year").textContent = new Date().getFullYear();
+  if (window.CHARMIX_INFO && CHARMIX_INFO.contact) document.querySelectorAll(".js-contact").forEach(function (a) { a.href = CHARMIX_INFO.contact; });
+
+  // ===== geometry (canvas logical size 800 x 1000) =====
+  var W = 800, H = 760, BASE_H = 600, TRAY_Y = 612;   // 上：ベース、下：トレー（8枠）
+  var METAL = { gold: { dark: "#A8832A", light: "#EBD684" }, silver: { dark: "#7D8087", light: "#E4E6EA" } };
+  function baseDef(id) { return CFG.bases.filter(function (b) { return b.id === id; })[0]; }
+
+  var CARAB = { "carabiner-s": { cw: 64, ch: 104, bar: 400 }, "carabiner-l": { cw: 104, ch: 170, bar: 560 } };
+  function geometry(id, n) {
+    var slots = [], i;
+    if (id === "bracelet") {
+      for (i = 0; i < n; i++) { var t = (i + 1) / (n + 1); var by = 220 + 4 * 150 * t * (1 - t), dr = i % 2 ? 52 : 0; slots.push({ x: 100 + 600 * t, y: by + dr, by: by }); }
+    } else {
+      var cb = CARAB[id], span = cb.bar - 80;
+      for (i = 0; i < n; i++) slots.push({ x: 400 + (i - (n - 1) / 2) * (span / Math.max(n - 1, 1)), y: 338 + (i % 2 ? 52 : 0), by: 338 });
+    }
+    return slots;
+  }
+
+  function drawChainLine(ctx, pts, metal, gap) {
+    var m = METAL[metal];
+    var acc = 0, last = pts[0], k = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var p = pts[i], dx = p.x - last.x, dy = p.y - last.y, d = Math.hypot(dx, dy);
+      acc += d;
+      if (acc >= (gap || 15)) {
+        acc = 0; k++;
+        var ang = Math.atan2(dy, dx);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang + (k % 2 ? 0 : Math.PI / 2 * 0));
+        ctx.beginPath(); ctx.ellipse(0, 0, 11, k % 2 ? 4.5 : 3, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 3.4; ctx.strokeStyle = m.dark; ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = m.light; ctx.stroke();
+        ctx.restore();
+      }
+      last = p;
+    }
+  }
+  var ctx; // set per draw (stage or preview)
+
+  function drawBase(c, id, n, metal, opts) {
+    ctx = c; opts = opts || {};
+    var m = METAL[metal], slots = geometry(id, n), pts = [], i;
+    if (id === "bracelet") {
+      ctx.strokeStyle = "#D5D3CF"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(70, 150); ctx.lineTo(730, 150); ctx.stroke();
+      [100, 700].forEach(function (x) { ctx.beginPath(); ctx.moveTo(x, 150); ctx.lineTo(x, 214); ctx.stroke(); });
+      for (i = 0; i <= 80; i++) { var t = i / 80; pts.push({ x: 100 + 600 * t, y: 220 + 4 * 150 * t * (1 - t) }); }
+      drawChainLine(c, pts, metal);
+      [100, 700].forEach(function (x) { ctx.beginPath(); ctx.arc(x, 220, 12, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = m.dark; ctx.stroke(); });
+    } else {
+      var cb = CARAB[id], top = 80, x0 = 400 - cb.cw / 2;
+      ctx.lineJoin = "round";
+      rr(ctx, x0, top, cb.cw, cb.ch, cb.cw / 2); ctx.lineWidth = 10; ctx.strokeStyle = m.dark; ctx.stroke();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = m.light; ctx.stroke();
+      // ゲート（開閉部）
+      ctx.fillStyle = "#F5F4F2"; ctx.fillRect(x0 + cb.cw - 8, top + cb.ch * .38, 16, cb.ch * .22);
+      ctx.fillStyle = m.dark; rr(ctx, x0 + cb.cw - 10, top + cb.ch * .36, 8, cb.ch * .26, 3); ctx.fill();
+      for (i = 0; i <= 50; i++) pts.push({ x: 400, y: top + cb.ch + 6 + (i / 50) * (332 - top - cb.ch - 6) });
+      drawChainLine(c, pts, metal);
+      var g = ctx.createLinearGradient(0, 322, 0, 346);
+      g.addColorStop(0, m.light); g.addColorStop(1, m.dark);
+      ctx.fillStyle = g; rr(ctx, 400 - cb.bar / 2, 322, cb.bar, 18, 9); ctx.fill();
+    }
+    slots.forEach(function (s) {
+      if (s.y > s.by) { var dp = []; for (var q = 0; q <= 8; q++) dp.push({ x: s.x, y: s.by + (s.y - s.by) * q / 8 }); drawChainLine(c, dp, metal, 12); }
+    });
+    if (!opts.preview) {
+      slots.forEach(function (s, j) {
+        ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, 7);
+        ctx.fillStyle = opts.hot === j ? "#1A1A1A" : "rgba(255,255,255,.9)"; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = opts.hot === j ? "#1A1A1A" : m.dark; ctx.stroke();
+      });
+    }
+  }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+
+  // ===== STEP 1: choose base =====
+  var basesEl = $("#bases");
+  CFG.bases.forEach(function (b) {
+    var el = document.createElement("button");
+    el.className = "bf-base";
+    el.innerHTML = '<canvas width="400" height="300"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
+    var c = el.querySelector("canvas").getContext("2d");
+    c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, 400, 300);
+    c.scale(0.5, 0.5); drawBase(c, b.id, b.capacity, "gold", { preview: true });
+    el.addEventListener("click", function () { selectBase(b.id); });
+    basesEl.appendChild(el);
+  });
+  function selectBase(id) {
+    var changed = state.base !== id;
+    state.base = id; var cap = baseDef(id).capacity;
+    if (changed) { state.picked = []; face = {}; if (E.ready) E.setBase(); }
+    renderShelf(); renderCount();
+    go(2);
+  }
+
+  // ===== 3D：輪郭から厚み付きのチャームを作る =====
+  var THREE = null, threeP = import("./vendor/three.module.min.js").then(function (m) { THREE = m; return m; });
+  var texCache = {}, geoCache = {};
+  function charmDims(id) {
+    var c = charmById[id], sh = c.shape || { w: 100, h: 100 }, k = (c.scale || 1) * 100 / Math.max(sh.w, sh.h);
+    return { w: sh.w * k, h: sh.h * k };
+  }
+  function tex(url) {
+    if (!texCache[url]) { var t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache[url] = t; }
+    return texCache[url];
+  }
+  function mkShape(sh, w, h) {
+    var s = new THREE.Shape();
+    sh.outer.forEach(function (p, i) { var x = (p[0] - .5) * w, y = (.5 - p[1]) * h; if (i) s.lineTo(x, y); else s.moveTo(x, y); });
+    (sh.holes || []).forEach(function (hp) {
+      var path = new THREE.Path();
+      hp.forEach(function (p, i) { var x = (p[0] - .5) * w, y = (.5 - p[1]) * h; if (i) path.lineTo(x, y); else path.moveTo(x, y); });
+      s.holes.push(path);
+    });
+    return s;
+  }
+  // 中心が原点の3Dチャーム（表の板・裏の板・側面）
+  function buildCharm(id) {
+    var c = charmById[id], d = charmDims(id), t = Math.max(3, (c.thick || .07) * Math.max(d.w, d.h));
+    var key = id + ":" + d.w.toFixed(1);
+    if (!geoCache[key]) {
+      var shape = mkShape(c.shape, d.w, d.h);
+      var fg = new THREE.ShapeGeometry(shape), pos = fg.attributes.position, uv = fg.attributes.uv, bg = null;
+      for (var i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / d.w + .5, pos.getY(i) / d.h + .5);
+      bg = fg.clone(); var uvb = bg.attributes.uv;
+      for (var j = 0; j < uvb.count; j++) uvb.setX(j, 1 - uvb.getX(j));
+      var sg = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 1 }); sg.translate(0, 0, -t / 2);
+      geoCache[key] = { fg: fg, bg: bg, sg: sg };
+    }
+    var G = geoCache[key], grp = new THREE.Group();
+    var fm = new THREE.MeshBasicMaterial({ map: tex(c.file), transparent: true, alphaTest: .35 });
+    var bm = new THREE.MeshBasicMaterial({ map: tex(c.back || c.file), transparent: true, alphaTest: .35, color: c.back ? 0xffffff : 0xb9b9b9 });
+    var front = new THREE.Mesh(G.fg, fm); front.position.z = t / 2 + .3;
+    var back = new THREE.Mesh(G.bg, bm); back.rotation.y = Math.PI; back.position.z = -t / 2 - .3;
+    var side = new THREE.Mesh(G.sg, [new THREE.MeshBasicMaterial({ visible: false }), new THREE.MeshStandardMaterial({ color: c.edge || "#666", roughness: .55, metalness: .15 })]);
+    grp.add(side, front, back);
+    return grp;
+  }
+  function addLights(scene) {
+    scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+    var dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(-200, 300, 420); scene.add(dl);
+  }
+
+  // ===== メインのエンジン（トレーの中・MAKE画面で共用。1つの3D画面を移動して使う） =====
+  // チャームの居場所：mode "slot"=チェーンについている / "tray"=トレーの枠に置いてある / "drag"=持っている
+  var E = { ready: false, items: [], slotOwner: [], trayOwner: [], hot: null, running: false, mount: null, last: 0, drag: null };
+  var bgCanvas = document.createElement("canvas"), SC = 1.5; bgCanvas.width = W * SC; bgCanvas.height = H * SC;
+  var renderer, camera, scene, bgTex, ringMat, raycaster, ptr = { x: -999, y: -999, vx: 0, t: 0 };
+  var tapInfo = { id: null, t: 0 };
+  var TRAY_S = .62;   // トレー内の表示倍率
+
+  function wellsNow() {
+    var n = E.trayOwner.length, out = [], x0 = 40, wdt = W - 80, step = wdt / Math.max(n, 1);
+    for (var i = 0; i < n; i++) out.push({ x: x0 + step * (i + .5), y: TRAY_Y + 68 });
+    return out;
+  }
+
+  function initEngine() {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var cv = renderer.domElement; cv.className = "bf-gl"; cv.setAttribute("aria-label", "チャームをベースにつける");
+    camera = new THREE.OrthographicCamera(0, W, 0, -H, 1, 1500); camera.position.z = 300;
+    scene = new THREE.Scene(); addLights(scene);
+    bgTex = new THREE.CanvasTexture(bgCanvas); bgTex.colorSpace = THREE.SRGBColorSpace;
+    var bgm = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: bgTex }));
+    bgm.position.set(W / 2, -H / 2, -500); scene.add(bgm);
+    ringMat = new THREE.MeshStandardMaterial({ color: 0xa8832a, roughness: .35, metalness: .7 });
+    raycaster = new THREE.Raycaster();
+    cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onMove);
+    cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp);
+    cv.addEventListener("pointerleave", function () { ptr.t = 0; });
+    new ResizeObserver(resizeEngine).observe(document.body);
+    E.ready = true;
+  }
+  function resizeEngine() {
+    if (!E.ready || !E.mount) return;
+    var w = E.mount.clientWidth; if (w < 50) return;
+    renderer.setSize(w, Math.round(w * H / W), false);
+    renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "auto";
+  }
+  function paintBg() {
+    var c = bgCanvas.getContext("2d"), hot = E.hot;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    c.setTransform(SC, 0, 0, SC, 0, 0);
+    drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1 });
+    // トレー（置き場）
+    c.fillStyle = "#FFFFFF"; rr(c, 24, TRAY_Y, W - 48, 138, 18); c.fill();
+    c.lineWidth = 2; c.strokeStyle = "#E4E1DB"; c.stroke();
+    c.fillStyle = "#9A9A9A"; c.font = "300 15px Jost, sans-serif"; c.fillText("TRAY", 44, TRAY_Y + 26);
+    wellsNow().forEach(function (w, i) {
+      var on = hot && hot.t === "well" && hot.i === i;
+      c.beginPath(); c.arc(w.x, w.y, 40, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
+      c.lineWidth = on ? 3 : 1.5; c.strokeStyle = on ? "#1A1A1A" : "#E1DED8"; c.stroke();
+    });
+    bgTex.needsUpdate = true;
+    ringMat.color.set(METAL[state.metal].dark);
+  }
+  E.setBase = function () {
+    E.items.forEach(function (it) { scene.remove(it.g); }); E.items = [];
+    var cap = baseDef(state.base).capacity; E.slotOwner = []; E.trayOwner = [];
+    for (var i = 0; i < cap; i++) { E.slotOwner.push(null); E.trayOwner.push(null); }
+    E.hot = null; paintBg();
+  };
+  E.attach = function (mount) {
+    if (!E.ready) return;
+    E.mount = mount; mount.appendChild(renderer.domElement);
+    if (!E.slotOwner.length) E.setBase();
+    resizeEngine(); paintBg(); E.start();
+  };
+  E.start = function () { if (E.running || !E.ready) return; E.running = true; E.last = performance.now(); requestAnimationFrame(loop); };
+  E.stop = function () { E.running = false; };
+
+  function slotsNow() { return geometry(state.base, E.slotOwner.length); }
+  function freeOrder(owner, center) {
+    var n = owner.length, mid = (n - 1) / 2, o = [];
+    for (var i = 0; i < n; i++) o.push(i);
+    if (center) o.sort(function (a, b) { return Math.abs(a - mid) - Math.abs(b - mid) || a - b; });
+    return o.filter(function (i) { return !owner[i]; });
+  }
+  function nearestIn(list, owner, x, y, r, freeOnly, ignore) {
+    var best = -1, bd = r;
+    list.forEach(function (s, i) {
+      if (freeOnly && owner[i] && owner[i] !== ignore) return;
+      var d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  function nearestSlot(x, y, r, freeOnly, ignore) { return nearestIn(slotsNow(), E.slotOwner, x, y, r, freeOnly, ignore); }
+  function nearestWell(x, y, r, freeOnly, ignore) { return nearestIn(wellsNow(), E.trayOwner, x, y, r, freeOnly, ignore); }
+  function toLogical(cx, cy) { var r = renderer.domElement.getBoundingClientRect(); return { x: (cx - r.left) * W / r.width, y: (cy - r.top) * H / r.height, inside: cx >= r.left - 8 && cx <= r.right + 8 && cy >= r.top - 8 && cy <= r.bottom + 8 }; }
+  // 画面の点から「落とせる場所」を探す（上半分=チェーン、下=トレー）
+  function dropTarget(p, ax, ay, ignore, freeOnly) {
+    if (!p.inside) return null;
+    if (p.y >= TRAY_Y - 10) { var w = nearestWell(p.x, p.y, 90, freeOnly, ignore); return w >= 0 ? { t: "well", i: w } : null; }
+    var s = nearestSlot(ax, ay, 170, freeOnly, ignore); return s >= 0 ? { t: "slot", i: s } : null;
+  }
+  function setHot(h) { var a = E.hot, same = (!a && !h) || (a && h && a.t === h.t && a.i === h.i); if (!same) { E.hot = h; paintBg(); } }
+  E.hotAt = function (cx, cy) { var p = toLogical(cx, cy); setHot(dropTarget(p, p.x, p.y, null, true)); };
+  E.clearHot = function () { setHot(null); };
+  E.has = function (id) { return E.items.some(function (i) { return i.id === id; }); };
+
+  // チャームを追加。opts.at = 画面座標（チェーンの上ならそこへ、トレーの上ならトレーへ）。なければトレーの空きへ
+  E.add = function (id, opts) {
+    opts = opts || {};
+    var where = null;
+    if (opts.at) { var p = toLogical(opts.at.x, opts.at.y); where = dropTarget(p, p.x, p.y, null, true); }
+    if (!where) { var fw = freeOrder(E.trayOwner, false); if (fw.length) where = { t: "well", i: fw[0] }; else { var fs = freeOrder(E.slotOwner, true); if (fs.length) where = { t: "slot", i: fs[0] }; } }
+    if (!where) return false;
+    var d = charmDims(id), grp = new THREE.Group(), inner = buildCharm(id);
+    inner.position.y = -(10 + d.h / 2); grp.add(inner);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(8, 1.9, 8, 20), ringMat); ring.position.y = -3; grp.add(ring);
+    var it = { id: id, g: grp, inner: inner, ring: ring, w: d.w, h: d.h, px: 0, py: 0, a: 0, av: 0, s: .5, ry: face[id] ? Math.PI : 0, ryT: face[id] ? Math.PI : 0, mode: "tray", slot: -1, well: -1, vx: 0 };
+    grp.userData.item = it; inner.traverse(function (o) { o.userData.item = it; });
+    E.items.push(it); scene.add(grp);
+    placeAt(it, where.t, where.i);
+    var tg = targetOf(it); it.px = tg.x; it.py = tg.y - (E.visibleNow() ? 170 : 0); applyItem(it);
+    return true;
+  };
+  E.visibleNow = function () { return E.mount && E.mount.offsetParent !== null && E.running; };
+  function placeAt(it, t, i) {
+    it.mode = t === "slot" ? "slot" : "tray";
+    if (t === "slot") { it.slot = i; it.well = -1; E.slotOwner[i] = it; } else { it.well = i; it.slot = -1; E.trayOwner[i] = it; }
+  }
+  function release(it) { if (it.slot >= 0 && E.slotOwner[it.slot] === it) E.slotOwner[it.slot] = null; if (it.well >= 0 && E.trayOwner[it.well] === it) E.trayOwner[it.well] = null; }
+  function targetOf(it) {
+    if (it.mode === "slot") { var g = slotsNow()[it.slot]; return { x: g.x, y: g.y, s: 1 }; }
+    var w = wellsNow()[it.well]; return { x: w.x, y: w.y - (10 + it.h / 2) * TRAY_S, s: TRAY_S };
+  }
+  E.remove = function (it, animate) {
+    release(it);
+    E.items.splice(E.items.indexOf(it), 1);
+    if (animate) { it.dying = 1; E.dying = (E.dying || []).concat([it]); } else scene.remove(it.g);
+  };
+  E.removeId = function (id) { E.items.filter(function (i) { return i.id === id; }).forEach(function (i) { E.remove(i, true); }); };
+  E.toTrayAll = function () {                      // チェーンのチャームを全部トレーへ
+    E.items.filter(function (i) { return i.mode === "slot"; }).forEach(function (it) {
+      var fw = freeOrder(E.trayOwner, false); if (!fw.length) return;
+      release(it); placeAt(it, "well", fw[0]); it.av += 3;
+    });
+  };
+  E.autoAttach = function () {                     // トレーのチャームを、中央から順にチェーンへ
+    E.items.filter(function (i) { return i.mode === "tray"; }).sort(function (a, b) { return a.well - b.well; }).forEach(function (it) {
+      var fs = freeOrder(E.slotOwner, true); if (!fs.length) return;
+      release(it); placeAt(it, "slot", fs[0]);
+    });
+  };
+  E.flip = function (it) { it.ryT += Math.PI; if (charmById[it.id].back) face[it.id] = face[it.id] ? 0 : 1; syncShelf(); };
+
+  function applyItem(it) {
+    it.g.position.set(it.px, -it.py, it.mode === "drag" ? 60 : 4 + (it.mode === "slot" ? it.slot : it.well) * 2);
+    it.g.rotation.z = -it.a; it.g.scale.setScalar(it.s); it.inner.rotation.y = it.ry;
+    it.ring.visible = it.mode !== "tray";
+  }
+  function stepItems(dt) {
+    E.items.forEach(function (it) {
+      var ox = it.px, t;
+      if (it.mode === "drag") { t = { x: E.drag.x - E.drag.ox, y: E.drag.y - E.drag.oy, s: 1.1 }; var k = Math.min(1, dt * 28); it.px += (t.x - it.px) * k; it.py += (t.y - it.py) * k; }
+      else { t = targetOf(it); var k2 = Math.min(1, dt * 12); it.px += (t.x - it.px) * k2; it.py += (t.y - it.py) * k2; }
+      it.s += (t.s - it.s) * Math.min(1, dt * 12);
+      it.ry += (it.ryT - it.ry) * Math.min(1, dt * 9);
+      var ax = ((it.px - ox) / Math.max(dt, 1e-3) - (it.vx || 0)) / Math.max(dt, 1e-3);
+      it.vx = (it.px - ox) / Math.max(dt, 1e-3);
+      ax = Math.max(-9000, Math.min(9000, ax));
+      var L = Math.max(46, it.h * .55), gr = 2600, kRest = it.mode === "tray" ? 80 : 0;
+      it.av += (-(gr / L) * Math.sin(it.a) - (ax / L) * Math.cos(it.a) - kRest * it.a - (it.mode === "tray" ? 12 : 2.4) * it.av) * dt; it.a += it.av * dt;
+      if (it.a > 1.4) { it.a = 1.4; it.av *= -.3; } if (it.a < -1.4) { it.a = -1.4; it.av *= -.3; }
+      applyItem(it);
+    });
+    (E.dying || []).forEach(function (it) { it.dying -= dt * 5; it.s = Math.max(0, it.dying); it.g.scale.setScalar(Math.max(.001, it.s)); if (it.dying <= 0) scene.remove(it.g); });
+    E.dying = (E.dying || []).filter(function (i) { return i.dying > 0; });
+    if (ptr.t && performance.now() - ptr.t < 60 && !E.drag) {
+      E.items.forEach(function (it) {
+        if (it.mode !== "slot") return;
+        var d = Math.hypot(ptr.x - it.px, ptr.y - (it.py + it.h * .5)), R = it.h * .7 + 40;
+        if (d < R) it.av += -ptr.vx * 0.0016 * (1 - d / R) * dt * 60;
+      });
+      ptr.vx *= .6;
+    }
+  }
+  function loop(now) {
+    if (!E.running) return;
+    var dt = Math.min(1 / 30, (now - E.last) / 1000 || 1 / 60); E.last = now;
+    stepItems(dt); renderer.render(scene, camera); requestAnimationFrame(loop);
+  }
+
+  function pickItem(cx, cy) {
+    var r = renderer.domElement.getBoundingClientRect();
+    raycaster.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+    var hits = raycaster.intersectObjects(E.items.map(function (i) { return i.g; }), true);
+    for (var i = 0; i < hits.length; i++) { var it = hits[i].object.userData.item; if (it) return it; }
+    return null;
+  }
+  function onDown(e) {
+    var it = pickItem(e.clientX, e.clientY); if (!it) return;
+    var p = toLogical(e.clientX, e.clientY);
+    renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.classList.add("is-grab");
+    E.drag = { it: it, x: p.x, y: p.y, ox: p.x - it.px, oy: p.y - it.py, sx: p.x, sy: p.y, t: performance.now(), from: { mode: it.mode, slot: it.slot, well: it.well } };
+    release(it); it.mode = "drag"; e.preventDefault();
+  }
+  function onMove(e) {
+    var p = toLogical(e.clientX, e.clientY), now = performance.now();
+    if (ptr.t) ptr.vx = (p.x - ptr.x) / Math.max(1, now - ptr.t) * 1000;
+    ptr.x = p.x; ptr.y = p.y; ptr.t = now;
+    if (E.drag) {
+      E.drag.x = p.x; E.drag.y = p.y;
+      setHot(dropTarget(p, p.x - E.drag.ox, p.y - E.drag.oy, E.drag.it, false));
+      renderer.domElement.classList.toggle("is-out", !p.inside);
+    }
+  }
+  function onUp(e) {
+    var d = E.drag; if (!d) return; E.drag = null;
+    var it = d.it, p = toLogical(e.clientX, e.clientY), moved = Math.hypot(d.x - d.sx, d.y - d.sy), quick = performance.now() - d.t < 320;
+    renderer.domElement.classList.remove("is-grab", "is-out"); setHot(null);
+    var origin = d.from.mode === "slot" ? { t: "slot", i: d.from.slot } : { t: "well", i: d.from.well };
+    if (moved < 6 && quick) {                       // タップ：裏返す／ダブルタップ：3Dで見る
+      placeAt(it, origin.t, origin.i); it.av += (Math.random() < .5 ? -1 : 1) * 4;
+      var now = performance.now();
+      if (tapInfo.id === it.id && now - tapInfo.t < 380) { E.flip(it); openViewer(it.id); tapInfo.id = null; }
+      else { E.flip(it); tapInfo.id = it.id; tapInfo.t = now; }
+      return;
+    }
+    if (!p.inside) { pickedRemove(it.id); return; }  // 外に出したら棚に戻す
+    var tg = dropTarget(p, p.x - d.ox, p.y - d.oy, it, false) || origin;
+    var owner = tg.t === "slot" ? E.slotOwner : E.trayOwner, other = owner[tg.i];
+    if (other && other !== it) { release(other); placeAt(other, origin.t, origin.i); }
+    placeAt(it, tg.t, tg.i);
+  }
+  function pickedRemove(id) {
+    var i = state.picked.indexOf(id); if (i > -1) state.picked.splice(i, 1);
+    E.removeId(id); syncShelf(); renderCount();
+  }
+  function pickedAdd(id, at, fromImg) {
+    if (state.picked.indexOf(id) > -1) return false;
+    if (!E.ready || !E.add(id, { at: at })) { flash($("#dock")); return false; }
+    state.picked.push(id); syncShelf(); renderCount();
+    if (fromImg) fly(fromImg);
+    return true;
+  }
+
+  // ===== STEP 2: 画面いっぱいのチャーム棚 =====
+  var shelf = $("#shelf"), dock = $("#dock");
+  function hash(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
+  function srcOf(id) { var c = charmById[id]; return face[id] && c.back ? c.back : c.file; }
+  function renderShelf() {
+    shelf.innerHTML = "";
+    CHARMS.forEach(function (c) {
+      var b = document.createElement("button"), hs = hash(c.id);
+      b.className = "bf-charm"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
+      var rot = (hs % 41) - 20, sc = 0.82 + (hs % 17) / 100 * (c.scale || 1), dx = (hs % 13) - 6, dy = ((hs >> 3) % 13) - 6;
+      b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + Math.min(sc, 1.05) + ')">';
+      var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "3Dで見る"; fb.textContent = "3D";
+      fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      fb.addEventListener("click", function (e) { e.stopPropagation(); openViewer(c.id); });
+      b.appendChild(fb);
+      b.addEventListener("pointerdown", function (e) { startDrag(e, c.id, b.querySelector("img")); });
+      shelf.appendChild(b);
+    });
+    syncShelf();
+  }
+  function syncShelf() {
+    shelf.querySelectorAll(".bf-charm").forEach(function (b) {
+      b.classList.toggle("is-picked", state.picked.indexOf(b.dataset.id) > -1);
+      var im = b.querySelector("img"), s = srcOf(b.dataset.id); if (im.getAttribute("src") !== s) im.setAttribute("src", s);
+    });
+  }
+  function renderCount() {
+    var def = baseDef(state.base);
+    
+    $("#plateCount").textContent = state.picked.length + " / " + def.capacity;
+    $("#next2").disabled = state.picked.length === 0;
+  }
+  function flash(el) { el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 }); }
+  function fly(imgEl) {
+    var tgt = (dockOpen ? $("#dockStage") : $("#dockHead")).getBoundingClientRect();
+    var a = imgEl.getBoundingClientRect(), g = document.createElement("img"); g.src = imgEl.src; g.className = "bf-fly";
+    g.style.cssText += "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
+    document.body.appendChild(g);
+    var dx = tgt.left + tgt.width / 2 - (a.left + a.width / 2), dy = tgt.top + Math.min(tgt.height, 120) / 2 - (a.top + a.height / 2);
+    g.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + dx + "px," + dy + "px) scale(.4)", opacity: .2 }], { duration: 360, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = function () { g.remove(); };
+  }
+
+  // --- ドラッグ（マウス/ペン）。タッチはタップで追加（スクロールを邪魔しないため） ---
+  var dg = null;
+  function overDockStage(x, y) { var r = (dockOpen ? $("#dockStage") : $("#dockHead")).getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
+  function startDrag(e, id, imgEl) {
+    if (e.button > 0) return;
+    dg = { id: id, img: imgEl, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, touch: e.pointerType === "touch" };
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (dockDrag) { moveDock(e); return; }
+    if (!dg || dg.touch) return;
+    if (!dg.moved && Math.hypot(e.clientX - dg.x0, e.clientY - dg.y0) > 8) {
+      dg.moved = true;
+      var r = dg.img.getBoundingClientRect(), g = document.createElement("img");
+      g.src = dg.img.src; g.className = "bf-ghost"; g.style.width = Math.min(r.width, 130) + "px"; g.style.height = Math.min(r.height, 130) + "px";
+      document.body.appendChild(g); dg.ghost = g; document.body.classList.add("bf-dragging"); dg.img.parentNode.classList.add("is-lifted");
+    }
+    if (dg.moved) {
+      dg.ghost.style.left = e.clientX + "px"; dg.ghost.style.top = e.clientY + "px";
+      if (overDockStage(e.clientX, e.clientY) && state.picked.indexOf(dg.id) < 0) { if (dockOpen) E.hotAt(e.clientX, e.clientY); } else if (E.ready) E.clearHot();
+    }
+  });
+  function endDrag(e, cancel) {
+    if (dockDrag) { dockDrag = null; dock.classList.remove("is-moving"); return; }
+    if (!dg) return;
+    var d = dg; dg = null;
+    document.body.classList.remove("bf-dragging"); d.img.parentNode.classList.remove("is-lifted");
+    if (d.ghost) d.ghost.remove(); if (E.ready) E.clearHot();
+    if (cancel) return;
+    if (d.moved) { if (overDockStage(e.clientX, e.clientY)) pickedAdd(d.id, dockOpen ? { x: e.clientX, y: e.clientY } : null); }
+    else if (state.picked.indexOf(d.id) > -1) pickedRemove(d.id);     // タップ：つけ外し
+    else pickedAdd(d.id, null, d.img);
+  }
+  document.addEventListener("pointerup", function (e) { endDrag(e, false); });
+  document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+
+  // --- トレー（開閉・移動） ---
+  var dockDrag = null, dockOpen = false, dockPlaced = false;
+  function placeDock() {
+    if (!dockPlaced) { dock.style.left = "0px"; dock.style.top = "0px"; var w = dock.offsetWidth, h = dock.offsetHeight; dock.style.left = Math.max(8, innerWidth - w - 16) + "px"; dock.style.top = Math.max(60, innerHeight - h - 16) + "px"; dockPlaced = true; }
+    clampDock();
+  }
+  function clampDock() {
+    var w = dock.offsetWidth, h = dock.offsetHeight, l = parseFloat(dock.style.left) || 0, t = parseFloat(dock.style.top) || 0;
+    dock.style.left = Math.min(Math.max(0, l), Math.max(0, innerWidth - w)) + "px"; dock.style.top = Math.min(Math.max(56, t), Math.max(56, innerHeight - h)) + "px";
+  }
+  $("#dockHead").addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button")) return;
+    var r = dock.getBoundingClientRect(); dockDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; dock.classList.add("is-moving"); e.preventDefault();
+  });
+  function moveDock(e) { dock.style.left = (e.clientX - dockDrag.dx) + "px"; dock.style.top = (e.clientY - dockDrag.dy) + "px"; clampDock(); }
+  function setDockOpen(open) {
+    var r = dock.getBoundingClientRect(), had = dockPlaced && r.width > 0;
+    dockOpen = open; dock.classList.toggle("is-closed", !open);
+    $("#dockToggle").textContent = open ? "閉じる ▾" : "開く ▴"; $("#dockToggle").setAttribute("aria-expanded", open);
+    if (had) {   // 右下の角を基準に、縦横に広がる／縮む
+      var w = dock.offsetWidth, h = dock.offsetHeight;
+      dock.style.left = (r.right - w) + "px"; dock.style.top = (r.bottom - h) + "px";
+    }
+    if (open) { E.attach($("#dockStage")); } else { E.stop(); }
+    clampDock();
+  }
+  $("#dockToggle").addEventListener("click", function () { setDockOpen(!dockOpen); });
+  window.addEventListener("resize", function () { if (state.step === 2) clampDock(); });
+  $("#back2").addEventListener("click", function () { go(1); });
+  $("#next2").addEventListener("click", function () { go(3); });
+
+  // ===== 3Dビューア（回して見る） =====
+  var V = { ready: false };
+  function openViewer(id) {
+    if (!THREE) return;
+    if (!V.ready) {
+      V.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); V.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      V.scene = new THREE.Scene(); addLights(V.scene);
+      V.camera = new THREE.PerspectiveCamera(32, 1, 10, 2000); V.camera.position.z = 360;
+      $("#viewerCv").appendChild(V.renderer.domElement); V.renderer.domElement.className = "bf-gl-v";
+      var cv = V.renderer.domElement, st = null;
+      cv.addEventListener("pointerdown", function (e) { st = { x: e.clientX, y: e.clientY }; V.auto = false; V.vyaw = V.vpitch = 0; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", function (e) { if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y; st = { x: e.clientX, y: e.clientY }; V.yaw += dx * .012; V.pitch = Math.max(-1.1, Math.min(1.1, V.pitch + dy * .01)); V.vyaw = dx * .012; V.vpitch = 0; });
+      cv.addEventListener("pointerup", function () { st = null; });
+      cv.addEventListener("pointercancel", function () { st = null; });
+      V.ready = true;
+    }
+    if (V.obj) V.scene.remove(V.obj);
+    V.obj = buildCharm(id); V.scene.add(V.obj);
+    var d = charmDims(id); V.obj.scale.setScalar(150 / Math.max(d.w, d.h));
+    V.yaw = face[id] ? Math.PI : 0; V.pitch = .12; V.vyaw = 0; V.auto = false; V.id = id; V.open = true;
+    $("#viewer").hidden = false;
+    var has = !!charmById[id].back; $("#vBackBtn").style.display = has ? "" : "none";
+    document.querySelectorAll("[data-vface]").forEach(function (b) { b.classList.toggle("is-active", +b.dataset.vface === (face[id] ? 1 : 0)); });
+    requestAnimationFrame(vResize); requestAnimationFrame(vLoop);
+  }
+  function vResize() { var m = $("#viewerCv"), w = m.clientWidth, h = m.clientHeight; V.renderer.setSize(w, h, false); V.renderer.domElement.style.width = "100%"; V.renderer.domElement.style.height = "100%"; V.camera.aspect = w / h; V.camera.updateProjectionMatrix(); }
+  function vLoop() {
+    if (!V.open) return;
+    if (!V.dragging) { V.yaw += V.vyaw; V.vyaw *= .94; }
+    V.obj.rotation.set(V.pitch, V.yaw, 0); V.renderer.render(V.scene, V.camera); requestAnimationFrame(vLoop);
+  }
+  function closeViewer() { V.open = false; $("#viewer").hidden = true; }
+  $("#viewerX").addEventListener("click", closeViewer);
+  $("#viewer").addEventListener("click", function (e) { if (e.target === this) closeViewer(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && V.open) closeViewer(); });
+  document.querySelectorAll("[data-vface]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var want = +b.dataset.vface, cur = Math.round(V.yaw / Math.PI) % 2 !== 0 ? 1 : 0;
+      V.yaw = Math.round(V.yaw / Math.PI) * Math.PI + (want === cur ? 0 : Math.PI); V.vyaw = 0;
+      document.querySelectorAll("[data-vface]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+    });
+  });
+
+  // ===== STEP 3: MAKE（同じ3D画面を大きく表示。料金は下） =====
+  function updateSummary() {
+    var def = baseDef(state.base), n = state.picked.length, ch = CFG.charmPrice * n;
+    $("#sBaseName").textContent = def.name + "  " + def.ja; $("#sBase").textContent = yen(def.price);
+    $("#sN").textContent = "× " + n; $("#sCharms").textContent = yen(ch); $("#sTotal").textContent = yen(def.price + ch);
+    $("#status").textContent = n ? "チャームをドラッグして、チェーンにつけたりトレーに戻したり。タップで裏返し、ダブルタップで3D。" : "チャームを選んでください。";
+  }
+  function orderLayout() {
+    return E.items.slice().sort(function (a, b) { return (a.mode === "slot" ? a.slot : 99 + a.well) - (b.mode === "slot" ? b.slot : 99 + b.well); }).map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null, face: face[it.id] ? "back" : "front" }; });
+  }
+  function orderMail() {
+    var def = baseDef(state.base), lay = orderLayout();
+    var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\nベース：" + def.ja + "（" + state.metal.toUpperCase() + "）\nチャーム（" + lay.length + "個）：\n" +
+      lay.map(function (l, i) { return (i + 1) + ". " + charmById[l.id].name + "（" + (l.slot === null ? "トレー" : "位置 " + (l.slot + 1)) + "・" + (l.face === "back" ? "裏" : "表") + "）"; }).join("\n") +
+      "\n\n合計：" + yen(def.price + CFG.charmPrice * lay.length) + "（税込）\n";
+    var to = (window.CHARMIX_INFO && CHARMIX_INFO.contact) || CFG.contact;
+    return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
+  }
+  // 注文：Stripe決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
+  $("#order").addEventListener("click", function () {
+    var btn = this; if (!state.picked.length) return;
+    btn.disabled = true; $("#orderNote").textContent = "決済ページを準備しています…";
+    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base: state.base, metal: state.metal, charms: orderLayout() }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { if (res.ok && res.j.url) { location.href = res.j.url; return; } throw new Error("unavailable"); })
+      .catch(function () {
+        btn.disabled = false;
+        $("#orderNote").innerHTML = '試作版のため、オンライン決済はまだ開通していません。<a href="' + orderMail() + '" style="text-decoration:underline">この内容をメールで相談する</a>';
+      });
+  });
+  document.querySelectorAll("[data-metal]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.metal = b.dataset.metal;
+      document.querySelectorAll("[data-metal]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+      if (E.ready) paintBg();
+    });
+  });
+  $("#reset").addEventListener("click", function () { E.toTrayAll(); });
+  $("#auto").addEventListener("click", function () { E.autoAttach(); });
+  $("#back3").addEventListener("click", function () { go(2); });
+  $("#save").addEventListener("click", function () {
+    if (!E.ready) return;
+    setHot(null); renderer.render(scene, camera);
+    renderer.domElement.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "charmix-my-charm.png"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
+  });
+
+  // ===== steps =====
+  function go(n) {
+    state.step = n;
+    [1, 3].forEach(function (i) { $("#step" + i).hidden = i !== n; });
+    $("#step2").hidden = n !== 2;
+    document.querySelectorAll("#steps li").forEach(function (li) { var i = +li.dataset.step; li.classList.toggle("is-current", i === n); li.classList.toggle("is-done", i < n); });
+    document.body.classList.toggle("bf-lock", n === 2);
+    if (n === 1) E.stop && E.stop();
+    if (n === 2) {
+      threeP.then(function () { if (!E.ready) initEngine(); if (!E.slotOwner.length) E.setBase(); setDockOpen(dockOpen); placeDock(); });
+    }
+    if (n === 3) {
+      threeP.then(function () { if (!E.ready) initEngine(); E.attach($("#stageMount")); updateSummary(); });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.querySelectorAll("#steps li").forEach(function (li) {
+    li.style.cursor = "pointer";
+    li.addEventListener("click", function () { var i = +li.dataset.step; if (i === 1 || (i === 2 && state.base) || (i === 3 && state.base && state.picked.length)) go(i); });
+  });
+  if (/[?&]paid=1/.test(location.search)) {
+    $("#step1 .bf-lead").innerHTML = "ご注文ありがとうございます。決済が完了しました。内容を確認のうえ、メールでご連絡します。";
+  }
+  window.__bf = { state: state, E: E, face: face, geometry: geometry };
+})();
