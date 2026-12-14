@@ -94,9 +94,16 @@
     var el = document.createElement("button");
     el.className = "bf-base";
     el.innerHTML = '<canvas width="400" height="300"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
-    var c = el.querySelector("canvas").getContext("2d");
-    c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, 400, 300);
-    c.scale(0.5, 0.5); drawBase(c, b.id, b.capacity, "gold", { preview: true });
+    var cv = el.querySelector("canvas"), c = cv.getContext("2d");
+    cv.width = 800; cv.height = 600;
+    function paintDrawn() { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, 800, 600); c.save(); c.scale(1, 1); drawBase(c, b.id, b.capacity, "gold", { preview: true }); c.restore(); }
+    paintDrawn();
+    var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）
+      c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, 800, 600);
+      var k = Math.min(680 / ph.width, 480 / ph.height); if (b.id === "bracelet") k = Math.min(k, 680 / ph.width);
+      var w = ph.width * k, h = ph.height * k; c.drawImage(ph, (800 - w) / 2, (600 - h) / 2, w, h);
+    };
+    ph.src = "buffet/bases/" + b.id + ".webp";
     el.addEventListener("click", function () { selectBase(b.id); });
     basesEl.appendChild(el);
   });
