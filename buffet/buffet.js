@@ -2,7 +2,7 @@
   var CFG = window.CHARMIX_BUFFET, CHARMS = window.CHARMIX_CHARMS || [];
   var $ = function (s) { return document.querySelector(s); };
   var yen = function (n) { return "¥" + n.toLocaleString("ja-JP"); };
-  var state = { step: 1, base: null, picked: [], metal: "gold" };
+  var state = { step: 1, base: null, picked: [], metal: "silver" };
   var charmById = {}; CHARMS.forEach(function (c) { charmById[c.id] = c; });
   var face = {};   // face[id] = 1 なら裏を見せる（裏の写真があるチャームのみ）
 
@@ -19,13 +19,34 @@
   function baseDef(id) { return CFG.bases.filter(function (b) { return b.id === id; })[0]; }
 
   var CARAB = { "carabiner-s": { cw: 64, ch: 104, bar: 400 }, "carabiner-l": { cw: 104, ch: 170, bar: 560 } };
+  // 写真のベース：画面(800x600)の中での置き場所と、チャームをつける位置
+  var PHOTO = {
+    "bracelet":    { x: 40,  y: 170, w: 720 },                 // 横長。チェーンの上にぶら下げる
+    "carabiner-s": { x: 340, y: 30,  h: 540 },                 // 縦長。チェーンの左右にぶら下げる
+    "carabiner-l": { x: 80,  y: 120, w: 640 }                  // 横長
+  };
+  var photoImg = {};
+  function loadPhoto(id, cb) {
+    if (photoImg[id]) return photoImg[id];
+    var im = new Image(); im.onload = function () { if (window.__photoLoaded) window.__photoLoaded(); };
+    im.src = "buffet/bases/" + id + ".webp"; photoImg[id] = im; return im;
+  }
+  function photoRect(id) {
+    var P = PHOTO[id], im = photoImg[id], ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : { "bracelet": 13.8, "carabiner-s": .167, "carabiner-l": 4.75 }[id];
+    var w = P.w || P.h * ar, h = P.h || P.w / ar;
+    return { x: P.x - (P.w ? 0 : 0), y: P.y, w: w, h: h };
+  }
   function geometry(id, n) {
-    var slots = [], i;
+    var slots = [], i, r = photoRect(id);
     if (id === "bracelet") {
-      for (i = 0; i < n; i++) { var t = (i + 1) / (n + 1); var by = 220 + 4 * 150 * t * (1 - t), dr = i % 2 ? 52 : 0; slots.push({ x: 100 + 600 * t, y: by + dr, by: by }); }
+      var y0 = r.y + r.h * .5, x0 = r.x + r.w * .12, x1 = r.x + r.w * .97;
+      for (i = 0; i < n; i++) { var x = x0 + (x1 - x0) * (i + .5) / n; slots.push({ x: x, y: y0 + (i % 2 ? 56 : 0), by: y0 }); }
+    } else if (id === "carabiner-s") {
+      var cx = r.x + r.w / 2, ya = r.y + r.h * .40, yb = r.y + r.h * .95;
+      for (i = 0; i < n; i++) { var yy = ya + (yb - ya) * (i + .5) / n; slots.push({ x: cx + (i % 2 ? 52 : -52), y: yy, by: yy }); }
     } else {
-      var cb = CARAB[id], span = cb.bar - 80;
-      for (i = 0; i < n; i++) slots.push({ x: 400 + (i - (n - 1) / 2) * (span / Math.max(n - 1, 1)), y: 338 + (i % 2 ? 52 : 0), by: 338 });
+      var ya2 = r.x + r.w * .38, yb2 = r.x + r.w * .97, yc = r.y + r.h * .66;
+      for (i = 0; i < n; i++) { var xx = ya2 + (yb2 - ya2) * (i + .5) / n; slots.push({ x: xx, y: yc + (i % 2 ? 60 : 0), by: yc }); }
     }
     return slots;
   }
@@ -53,6 +74,17 @@
   function drawBase(c, id, n, metal, opts) {
     ctx = c; opts = opts || {};
     var m = METAL[metal], slots = geometry(id, n), pts = [], i;
+    if (!opts.preview && PHOTO[id]) {
+      var im = loadPhoto(id), r = photoRect(id);
+      if (im.complete && im.naturalWidth) c.drawImage(im, r.x, r.y, r.w, r.h);
+      slots.forEach(function (s, j) {
+        if (s.y !== s.by) { c.beginPath(); c.moveTo(s.x, s.by); c.lineTo(s.x, s.y); c.lineWidth = 2; c.strokeStyle = "#B9BCC2"; c.stroke(); }
+        c.beginPath(); c.arc(s.x, s.y, 5, 0, 7);
+        c.fillStyle = opts.hot === j ? "#1A1A1A" : "rgba(255,255,255,.95)"; c.fill();
+        c.lineWidth = 2; c.strokeStyle = opts.hot === j ? "#1A1A1A" : "#9A9DA4"; c.stroke();
+      });
+      return;
+    }
     if (id === "bracelet") {
       ctx.strokeStyle = "#D5D3CF"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(70, 150); ctx.lineTo(730, 150); ctx.stroke();
@@ -89,6 +121,7 @@
 
 
   // ===== STEP 1: choose base =====
+  Object.keys(PHOTO).forEach(function (k) { loadPhoto(k); });
   var basesEl = $("#bases");
   CFG.bases.forEach(function (b) {
     var el = document.createElement("button");
@@ -192,7 +225,7 @@
     cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp);
     cv.addEventListener("pointerleave", function () { ptr.t = 0; });
     new ResizeObserver(resizeEngine).observe(document.body);
-    E.ready = true;
+    E.ready = true; window.__repaint = window.__photoLoaded = function () { if (E.slotOwner.length) paintBg(); };
   }
   function resizeEngine() {
     if (!E.ready || !E.mount) return;
