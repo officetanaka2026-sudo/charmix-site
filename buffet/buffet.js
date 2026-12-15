@@ -605,10 +605,10 @@
   // ===== 3Dビューア（回して見る） =====
   var V = { ready: false };
   // ===== 360°写真ビューア（回転動画から切り出した写真を、ドラッグで切り替える） =====
-  var SP = { id: null, imgs: [], n: 0, pos: 0, vel: 0, auto: true, open: false, st: null, fixed: null };
+  var SP = { id: null, dir: 1, imgs: [], n: 0, pos: 0, vel: 0, auto: true, open: false, st: null, fixed: null };
   function openSpin(id) {
     var c = charmById[id], cv = $("#vSpin"), cx = cv.getContext("2d");
-    SP.id = id; SP.imgs = []; SP.n = c.spin.n; SP.pos = 0; SP.vel = 0; SP.auto = true; SP.open = true; SP.fixed = null;
+    SP.id = id; SP.dir = c.spin.dirn || 1; SP.imgs = []; SP.n = c.spin.n; SP.pos = 0; SP.vel = 0; SP.auto = true; SP.open = true; SP.fixed = null;
     buildPhotos(c);
     $("#viewerCv").style.display = "none"; cv.hidden = false;
     var box = cv.getBoundingClientRect(), side = Math.max(300, Math.round(box.width || 480)); cv.width = side; cv.height = side;
@@ -616,7 +616,7 @@
     if (!cv._bound) {
       cv._bound = true;
       cv.addEventListener("pointerdown", function (e) { SP.st = e.clientX; SP.auto = false; SP.vel = 0; cv.setPointerCapture(e.pointerId); });
-      cv.addEventListener("pointermove", function (e) { if (SP.st === null) return; var dx = e.clientX - SP.st; SP.st = e.clientX; SP.pos += dx * SP.n / 360 * 1.1; SP.vel = dx * SP.n / 360 * 1.1; });
+      cv.addEventListener("pointermove", function (e) { if (SP.st === null) return; var dx = e.clientX - SP.st; SP.st = e.clientX; var dv = dx * SP.n / 360 * 1.1 * SP.dir; SP.pos += dv; SP.vel = dv; });
       cv.addEventListener("pointerup", function () { SP.st = null; });
       cv.addEventListener("pointercancel", function () { SP.st = null; });
     }
