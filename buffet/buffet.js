@@ -621,11 +621,29 @@
     if (V.obj) V.scene.remove(V.obj);
     V.obj = buildCharm(id); V.scene.add(V.obj);
     var d = charmDims(id); V.obj.scale.setScalar(150 / Math.max(d.w, d.h));
+    addDimBox(V.obj, id, d);
     V.yaw = face[id] ? Math.PI : 0; V.pitch = .12; V.vyaw = 0; V.auto = false; V.id = id; V.open = true;
     $("#viewer").hidden = false;
     var has = !!charmById[id].back; $("#vBackBtn").style.display = has ? "" : "none";
     document.querySelectorAll("[data-vface]").forEach(function (b) { b.classList.toggle("is-active", +b.dataset.vface === (face[id] ? 1 : 0)); });
     requestAnimationFrame(vResize); requestAnimationFrame(vLoop);
+  }
+  // 実寸（mm）つきのチャームは、高さ・横幅・奥行きを色つきの線で示す
+  function addDimBox(obj, id, d) {
+    var c = charmById[id], box = $("#vDims");
+    if (!c.mm) { box.hidden = true; box.innerHTML = ""; return; }
+    var t = Math.max(3, (c.thick || .07) * Math.max(d.w, d.h)), hw = d.w / 2, hh = d.h / 2, hd = t / 2 + 1.2, off = 5;
+    function line(a, b, col) {
+      var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0], a[1], a[2]), new THREE.Vector3(b[0], b[1], b[2])]);
+      obj.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: col })));
+    }
+    var X = 0xd9534f, Y = 0x2f7fd6, Z = 0x2e9d5b;
+    line([-hw, -hh - off, hd + off], [hw, -hh - off, hd + off], Y);      // 横幅
+    line([hw + off, -hh, hd + off], [hw + off, hh, hd + off], X);        // 高さ
+    line([hw + off, -hh - off, -hd], [hw + off, -hh - off, hd], Z);      // 奥行き
+    var f = function (v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); };
+    box.innerHTML = '<span><i style="background:#d9534f"></i>高さ <b>' + f(c.mm.h) + '</b>mm</span><span><i style="background:#2f7fd6"></i>横幅 <b>' + f(c.mm.w) + '</b>mm</span><span><i style="background:#2e9d5b"></i>奥行き <b>' + f(c.mm.d) + '</b>mm</span>';
+    box.hidden = false;
   }
   function vResize() { var m = $("#viewerCv"), w = m.clientWidth, h = m.clientHeight; V.renderer.setSize(w, h, false); V.renderer.domElement.style.width = "100%"; V.renderer.domElement.style.height = "100%"; V.camera.aspect = w / h; V.camera.updateProjectionMatrix(); }
   function vLoop() {
@@ -837,5 +855,5 @@
     try { sessionStorage.removeItem("charmix_cart"); } catch (e) {} cart = []; renderCart();
     $("#step1 .bf-lead").innerHTML = "ご注文ありがとうございます。決済が完了しました。内容を確認のうえ、メールでご連絡します。";
   }
-  window.__bf = { state: state, E: E, face: face, geometry: geometry, finished: function () { return finishedCanvas().toDataURL("image/png"); } };
+  window.__bf = { openViewer: openViewer, state: state, E: E, face: face, geometry: geometry, finished: function () { return finishedCanvas().toDataURL("image/png"); } };
 })();
