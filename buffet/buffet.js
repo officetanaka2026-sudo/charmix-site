@@ -32,7 +32,7 @@
     im.src = "buffet/bases/" + id + ".webp"; photoImg[id] = im; return im;
   }
   function photoRect(id) {
-    var P = PHOTO[id], im = photoImg[id], ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : { "bracelet": 3.0, "carabiner-s": 6.27, "carabiner-l": 5.69 }[id];
+    var P = PHOTO[id], im = photoImg[id], ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : { "bracelet": 2.95, "carabiner-s": 6.03, "carabiner-l": 5.48 }[id];
     var w = P.w || P.h * ar, h = P.h || P.w / ar;
     return { x: P.x - (P.w ? 0 : 0), y: P.y, w: w, h: h };
   }
