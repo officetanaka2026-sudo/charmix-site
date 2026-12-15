@@ -199,3 +199,6 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-viewer-dims[hidden] { display: none; }
 .bf-viewer-dims i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .bf-viewer-dims b { font-weight: 700; font-size: 14px; }
+
+.bf-viewer-spin { width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; display: block; }
+.bf-viewer-spin[hidden] { display: none; }

@@ -604,8 +604,49 @@
 
   // ===== 3Dビューア（回して見る） =====
   var V = { ready: false };
+  // ===== 360°写真ビューア（回転動画から切り出した写真を、ドラッグで切り替える） =====
+  var SP = { id: null, imgs: [], n: 0, pos: 0, vel: 0, auto: true, open: false, st: null };
+  function openSpin(id) {
+    var c = charmById[id], cv = $("#vSpin"), cx = cv.getContext("2d");
+    SP.id = id; SP.imgs = []; SP.n = c.spin.n; SP.pos = 0; SP.vel = 0; SP.auto = true; SP.open = true;
+    $("#viewerCv").style.display = "none"; cv.hidden = false;
+    var box = cv.getBoundingClientRect(), side = Math.max(300, Math.round(box.width || 480)); cv.width = side; cv.height = side;
+    for (var i = 0; i < SP.n; i++) { var im = new Image(); im.src = c.spin.dir + (i < 10 ? "0" : "") + i + ".webp"; SP.imgs.push(im); }
+    if (!cv._bound) {
+      cv._bound = true;
+      cv.addEventListener("pointerdown", function (e) { SP.st = e.clientX; SP.auto = false; SP.vel = 0; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", function (e) { if (SP.st === null) return; var dx = e.clientX - SP.st; SP.st = e.clientX; SP.pos += dx * SP.n / 360 * 1.1; SP.vel = dx * SP.n / 360 * 1.1; });
+      cv.addEventListener("pointerup", function () { SP.st = null; });
+      cv.addEventListener("pointercancel", function () { SP.st = null; });
+    }
+    $("#vBackBtn").style.display = "none";
+    document.querySelectorAll("[data-vface]").forEach(function (b) { b.style.display = "none"; });
+    showDims(c, null);
+    function loop() {
+      if (!SP.open) return;
+      if (SP.auto) SP.pos += .12; else if (SP.st === null) { SP.pos += SP.vel; SP.vel *= .94; }
+      var k = ((Math.round(SP.pos) % SP.n) + SP.n) % SP.n, im = SP.imgs[k], W2 = cv.width;
+      cx.clearRect(0, 0, W2, W2);
+      if (im && im.complete && im.naturalWidth) {
+        var sc = Math.min(W2 * .86 / (c.spin.w || im.naturalWidth), W2 * .86 / (c.spin.h || im.naturalHeight)), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+        cx.drawImage(im, (W2 - w) / 2, (W2 - h) / 2, w, h);
+      }
+      requestAnimationFrame(loop);
+    }
+    $("#viewer").hidden = false; requestAnimationFrame(loop);
+  }
+  function showDims(c, d) {
+    var box = $("#vDims");
+    if (!c.mm) { box.hidden = true; box.innerHTML = ""; return; }
+    var f = function (v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); };
+    box.innerHTML = '<span><i style="background:#d9534f"></i>高さ <b>' + f(c.mm.h) + '</b>mm</span><span><i style="background:#2f7fd6"></i>横幅 <b>' + f(c.mm.w) + '</b>mm</span><span><i style="background:#2e9d5b"></i>奥行き <b>' + f(c.mm.d) + '</b>mm</span>';
+    box.hidden = false;
+  }
   function openViewer(id) {
     if (!THREE) return;
+    SP.open = false; $("#vSpin").hidden = true; $("#viewerCv").style.display = "";
+    document.querySelectorAll("[data-vface]").forEach(function (b) { b.style.display = ""; });
+    if (charmById[id].spin) { openSpin(id); return; }
     if (!V.ready) {
       V.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); V.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       V.scene = new THREE.Scene(); addLights(V.scene);
@@ -651,7 +692,7 @@
     if (!V.dragging) { V.yaw += V.vyaw; V.vyaw *= .94; }
     V.obj.rotation.set(V.pitch, V.yaw, 0); V.renderer.render(V.scene, V.camera); requestAnimationFrame(vLoop);
   }
-  function closeViewer() { V.open = false; $("#viewer").hidden = true; }
+  function closeViewer() { V.open = false; SP.open = false; $("#viewer").hidden = true; }
   $("#viewerX").addEventListener("click", closeViewer);
   $("#viewer").addEventListener("click", function (e) { if (e.target === this) closeViewer(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && V.open) closeViewer(); });
