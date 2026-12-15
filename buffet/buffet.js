@@ -14,7 +14,7 @@
   if (window.CHARMIX_INFO && CHARMIX_INFO.contact) document.querySelectorAll(".js-contact").forEach(function (a) { a.href = CHARMIX_INFO.contact; });
 
   // ===== geometry (canvas logical size 800 x 1000) =====
-  var W = 800, H = 760, BASE_H = 600, TRAY_Y = 612;   // 上：ベース、下：トレー（8枠）
+  var W = 800, H = 726, BASE_H = 600, TRAY_Y = 618;   // 上：ベース、下：トレー（8枠）
   var METAL = { gold: { dark: "#A8832A", light: "#EBD684" }, silver: { dark: "#7D8087", light: "#E4E6EA" } };
   function baseDef(id) { return CFG.bases.filter(function (b) { return b.id === id; })[0]; }
 
@@ -51,10 +51,10 @@
       t = (i + .5) / n;
       if (id === "bracelet") {               // 弓なり：端が高く、真ん中が低い
         var u = .17 + (.96 - .17) * t; x = r.x + r.w * u; y = r.y + r.h * (.93 - 3.83 * Math.pow(u - .5, 2)) - 4;
-        slots.push({ x: x, y: y + (i % 2 ? 56 : 0), by: y, bx: x });
+        slots.push({ x: x, y: y + (i % 2 ? 30 : 0), by: y, bx: x });
       } else {                               // 縦に垂れるチェーン：左右交互につける
         var v = .36 + (.96 - .36) * t, yy = r.y + r.h * v, cx = r.x + r.w / 2;
-        slots.push({ x: cx + (i % 2 ? 96 : -96), y: yy + 16, by: yy, bx: cx });
+        slots.push({ x: cx + (i % 2 ? 24 : -24), y: yy + 14, by: yy, bx: cx });
       }
     }
     return slots;
@@ -80,6 +80,20 @@
   }
   var ctx; // set per draw (stage or preview)
 
+  // 丸カン：チェーンの点(x1,y1)とチャームの輪(x2,y2)を通す金属の輪
+  function jumpRing(c, x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rr0 = 5.5, long = Math.max(L / 2 + rr0, rr0);
+    c.save(); c.translate((x1 + x2) / 2, (y1 + y2) / 2); c.rotate(L < 1 ? 0 : a);
+    c.beginPath(); c.ellipse(0, 0, long, rr0, 0, 0, Math.PI * 2);
+    c.lineWidth = 4.6; c.strokeStyle = "rgba(0,0,0,.22)"; c.stroke();            // 影
+    var g = c.createLinearGradient(0, -rr0, 0, rr0);
+    g.addColorStop(0, "#FAFBFC"); g.addColorStop(.4, "#A9AEB6"); g.addColorStop(.6, "#6E737B"); g.addColorStop(1, "#D6D9DE");
+    c.lineWidth = 3.2; c.strokeStyle = g; c.stroke();
+    c.beginPath(); c.ellipse(0, 0, long, rr0, 0, Math.PI * 1.08, Math.PI * 1.62);
+    c.lineWidth = 1; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke();         // ハイライト
+    c.restore();
+  }
+
   function drawBase(c, id, n, metal, opts) {
     ctx = c; opts = opts || {};
     var m = METAL[metal], slots = geometry(id, n), pts = [], i;
@@ -87,8 +101,8 @@
       var im = loadPhoto(id), r = photoRect(id);
       if (im.width && (im.complete !== false)) c.drawImage(im, r.x, r.y, r.w, r.h);
       slots.forEach(function (s, j) {
-        if (s.y !== s.by || s.x !== s.bx) { c.beginPath(); c.moveTo(s.bx, s.by); c.lineTo(s.x, s.y); c.lineWidth = 2; c.strokeStyle = "#B9BCC2"; c.stroke(); }
-        c.beginPath(); c.arc(s.x, s.y, 5, 0, 7);
+        if (opts.used && opts.used[j]) { jumpRing(c, s.bx, s.by, s.x, s.y + 5); return; }   // チャームがついている：丸カンでチェーンにつなぐ
+        c.beginPath(); c.arc(s.bx, s.by, 4.5, 0, 7);
         c.fillStyle = opts.hot === j ? "#1A1A1A" : "rgba(255,255,255,.95)"; c.fill();
         c.lineWidth = 2; c.strokeStyle = opts.hot === j ? "#1A1A1A" : "#9A9DA4"; c.stroke();
       });
@@ -228,11 +242,11 @@
   var bgCanvas = document.createElement("canvas"), SC = 1.5; bgCanvas.width = W * SC; bgCanvas.height = H * SC;
   var renderer, camera, scene, bgTex, ringMat, raycaster, ptr = { x: -999, y: -999, vx: 0, t: 0 };
   var tapInfo = { id: null, t: 0 };
-  var TRAY_S = .62;   // トレー内の表示倍率
+  var TRAY_S = .5;   // トレー内の表示倍率
 
   function wellsNow() {
-    var n = E.trayOwner.length, out = [], x0 = 40, wdt = W - 80, step = wdt / Math.max(n, 1);
-    for (var i = 0; i < n; i++) out.push({ x: x0 + step * (i + .5), y: TRAY_Y + 68 });
+    var n = E.trayOwner.length, out = [], x0 = 56, wdt = W - 112, step = wdt / Math.max(n, 1);
+    for (var i = 0; i < n; i++) out.push({ x: x0 + step * (i + .5), y: TRAY_Y + 54 });
     return out;
   }
 
@@ -263,14 +277,13 @@
     var c = bgCanvas.getContext("2d"), hot = E.hot;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
     c.setTransform(SC, 0, 0, SC, 0, 0);
-    drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1 });
+    drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1, used: E.slotOwner.map(function (o) { return !!o; }) });
     // トレー（置き場）
-    c.fillStyle = "#FFFFFF"; rr(c, 24, TRAY_Y, W - 48, 138, 18); c.fill();
+    c.fillStyle = "#FFFFFF"; rr(c, 40, TRAY_Y, W - 80, 104, 16); c.fill();
     c.lineWidth = 2; c.strokeStyle = "#E4E1DB"; c.stroke();
-    c.fillStyle = "#9A9A9A"; c.font = "300 15px Jost, sans-serif"; c.fillText("TRAY", 44, TRAY_Y + 26);
     wellsNow().forEach(function (w, i) {
       var on = hot && hot.t === "well" && hot.i === i;
-      c.beginPath(); c.arc(w.x, w.y, 40, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
+      c.beginPath(); c.arc(w.x, w.y, 31, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
       c.lineWidth = on ? 3 : 1.5; c.strokeStyle = on ? "#1A1A1A" : "#E1DED8"; c.stroke();
     });
     bgTex.needsUpdate = true;
@@ -341,8 +354,9 @@
   function placeAt(it, t, i) {
     it.mode = t === "slot" ? "slot" : "tray";
     if (t === "slot") { it.slot = i; it.well = -1; E.slotOwner[i] = it; } else { it.well = i; it.slot = -1; E.trayOwner[i] = it; }
+    if (E.ready && E.mount) paintBg();
   }
-  function release(it) { if (it.slot >= 0 && E.slotOwner[it.slot] === it) E.slotOwner[it.slot] = null; if (it.well >= 0 && E.trayOwner[it.well] === it) E.trayOwner[it.well] = null; }
+  function release(it) { if (it.slot >= 0 && E.slotOwner[it.slot] === it) E.slotOwner[it.slot] = null; if (it.well >= 0 && E.trayOwner[it.well] === it) E.trayOwner[it.well] = null; if (E.ready && E.mount) paintBg(); }
   function targetOf(it) {
     if (it.mode === "slot") { var g = slotsNow()[it.slot]; return { x: g.x, y: g.y, s: 1 }; }
     var w = wellsNow()[it.well]; return { x: w.x, y: w.y - (10 + it.h / 2) * TRAY_S, s: TRAY_S };
@@ -370,7 +384,7 @@
   function applyItem(it) {
     it.g.position.set(it.px, -it.py, it.mode === "drag" ? 60 : 4 + (it.mode === "slot" ? it.slot : it.well) * 2);
     it.g.rotation.z = -it.a; it.g.scale.setScalar(it.s); it.inner.rotation.y = it.ry;
-    it.ring.visible = it.mode !== "tray";
+    it.ring.visible = it.mode === "drag";
   }
   function stepItems(dt) {
     E.items.forEach(function (it) {
@@ -614,7 +628,7 @@
     var def = baseDef(state.base), n = state.picked.length, ch = CFG.charmPrice * n;
     $("#sBaseName").textContent = def.name + "  " + def.ja; $("#sBase").textContent = yen(def.price);
     $("#sN").textContent = "× " + n; $("#sCharms").textContent = yen(ch); $("#sTotal").textContent = yen(def.price + ch);
-    $("#status").textContent = n ? "チャームをドラッグして、チェーンにつけたりトレーに戻したり。タップで裏返し、ダブルタップで3D。" : "チャームを選んでください。";
+    $("#status").textContent = n ? "" : "チャームを選んでください。";
   }
   function orderLayout() {
     return E.items.slice().sort(function (a, b) { return (a.mode === "slot" ? a.slot : 99 + a.well) - (b.mode === "slot" ? b.slot : 99 + b.well); }).map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null, face: face[it.id] ? "back" : "front" }; });
