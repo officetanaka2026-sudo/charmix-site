@@ -117,6 +117,8 @@
 
   // ===== STEP 1: choose base =====
   Object.keys(PHOTO).forEach(function (k) { loadPhoto(k); });
+  var LAYOUT = (new URLSearchParams(location.search).get("layout") || "").toLowerCase();
+  if (LAYOUT) document.documentElement.setAttribute("data-layout", LAYOUT);
   var basesEl = $("#bases");
   var GROUPS = [
     { key: "keychain", en: "KEYCHAIN", ja: "キーチェーン", ids: ["carabiner-s", "carabiner-l"] },
@@ -133,9 +135,9 @@
       el.className = "bf-base " + (tall ? "is-tall" : "is-wide");
       el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas>'; el.setAttribute("aria-label", b.name + " " + b.ja);
       var cv = el.querySelector("canvas"), c = cv.getContext("2d");
-      c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH);
+      if (LAYOUT !== "c") { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH); }
       var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）
-        c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH);
+        if (LAYOUT !== "c") { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH); }
         if (tall) {   // カラビナは縦置き（金具を上に）
           var k = Math.min((CH - 90) / ph.width, (CW - 120) / ph.height), w = ph.width * k, h = ph.height * k;
           c.save(); c.translate(CW / 2, CH / 2); c.rotate(Math.PI / 2); c.drawImage(ph, -w / 2, -h / 2, w, h); c.restore();

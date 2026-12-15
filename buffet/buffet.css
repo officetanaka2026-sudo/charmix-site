@@ -133,3 +133,39 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 #step3 .bf-lead { margin-bottom: 24px !important; }
 .bf-row[hidden] { display: none; }
 .bf-group-bracelet .bf-base .n, .bf-group-bracelet .bf-base .j { display: none; }
+
+/* ---- 最初の画面のレイアウト案（?layout=a|b|c） ---- */
+/* A：キーチェーン2つとブレスレットを横一列、画像は小さめ */
+[data-layout="a"] #step1 .bf-lead { margin-bottom: 28px !important; }
+[data-layout="a"] .bf-bases { display: grid; grid-template-columns: auto 1fr; gap: 56px; max-width: 1000px; align-items: end; }
+[data-layout="a"] .bf-group { margin: 0; }
+[data-layout="a"] .bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 190px); gap: 16px; max-width: none; }
+[data-layout="a"] .bf-group-bracelet .bf-grow { max-width: none; }
+[data-layout="a"] .bf-gen { margin-bottom: 14px; }
+/* B：上にキーチェーン2つ（小さめ）、下にブレスレット（細長く）。全部が最初の画面に入る */
+[data-layout="b"] #step1 .bf-lead { margin-bottom: 20px !important; }
+[data-layout="b"] .bf-group { margin: 0 0 22px; }
+[data-layout="b"] .bf-gen { margin-bottom: 12px; font-size: 13px; }
+[data-layout="b"] .bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 150px); gap: 14px; max-width: none; justify-content: center; }
+[data-layout="b"] .bf-group-bracelet .bf-grow { max-width: 520px; }
+/* C：カードの背景なし。白地に商品だけ、細い線で区切る（アクセサリーブランドのカタログ風） */
+[data-layout="c"] #step1 .bf-lead { margin-bottom: 28px !important; }
+[data-layout="c"] .bf-bases { display: grid; grid-template-columns: auto 1fr; gap: 0; max-width: 1000px; align-items: center; }
+[data-layout="c"] .bf-group { margin: 0; padding: 0 48px; }
+[data-layout="c"] .bf-group-bracelet { border-left: 1px solid #E4E2DE; }
+[data-layout="c"] .bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 170px); gap: 8px; max-width: none; }
+[data-layout="c"] .bf-group-bracelet .bf-grow { max-width: none; }
+[data-layout="c"] .bf-base canvas { background: transparent !important; }
+[data-layout="c"] .bf-base { transition: opacity .25s; } [data-layout="c"] .bf-grow:hover .bf-base:not(:hover) { opacity: .45; }
+@media (max-width: 720px) {
+  [data-layout="a"] .bf-bases, [data-layout="c"] .bf-bases { grid-template-columns: 1fr; gap: 24px; }
+  [data-layout="a"] .bf-group-keychain .bf-grow, [data-layout="c"] .bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 1fr); }
+  [data-layout="c"] .bf-group { padding: 0; } [data-layout="c"] .bf-group-bracelet { border-left: 0; border-top: 1px solid #E4E2DE; padding-top: 24px; }
+}
+[data-layout="b"] #step1 .bf-lead { display: none; }
+[data-layout="b"] .bf-steps { margin-bottom: 28px; }
+[data-layout="b"] .bf-main { padding-top: 32px; }
+[data-layout="b"] #step1 .bf-en { font-size: 24px; }
+[data-layout="b"] .bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 130px); }
+[data-layout="b"] .bf-group-bracelet .bf-grow { max-width: 440px; }
+[data-layout="b"] #step1 .bf-h { margin-bottom: 22px !important; }
