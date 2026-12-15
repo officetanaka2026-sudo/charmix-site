@@ -185,3 +185,12 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-trayx { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; border: 1px solid #C9C6C0; color: #444; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; z-index: 5; }
 .bf-trayx:hover { background: #1A1A1A; color: #fff; border-color: #1A1A1A; }
 .bf-tray-note { max-width: 760px; margin: 10px auto 0; font-size: 11px; line-height: 1.8; color: var(--muted); text-align: center; }
+
+/* お客さん情報の入力 */
+.bf-cust { position: fixed; inset: 0; z-index: 95; background: rgba(20,20,20,.55); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+.bf-cust-box { width: min(440px, 100%); background: #fff; padding: 28px 24px 22px; max-height: 100%; overflow-y: auto; }
+.bf-cust-t { font-size: 15px; margin: 0 0 14px; letter-spacing: .12em; }
+.bf-cust label { display: block; font-size: 11px; color: var(--muted); letter-spacing: .12em; margin-bottom: 10px; }
+.bf-cust input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; border: 1px solid #D9D6D0; font: 400 15px var(--ja); letter-spacing: .04em; border-radius: 0; background: #fff; color: var(--ink); }
+.bf-cust input:focus { outline: 1px solid var(--ink); }
+.bf-cust .bf-note { color: #B3261E; min-height: 1.6em; margin: 4px 0 10px; }

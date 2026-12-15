@@ -695,6 +695,61 @@
     try { var f = finishedCanvas(), k = 240 / f.width, t = document.createElement("canvas"); t.width = 240; t.height = Math.round(f.height * k); t.getContext("2d").drawImage(f, 0, 0, t.width, t.height); return t.toDataURL("image/jpeg", .72); } catch (e) { return ""; }
   }
   function currentSet() { return { base: state.base, metal: state.metal, charms: orderLayout(), img: snapshot() }; }
+  // 注文用の画像：トレイを含む今の画面そのまま＋「どこに何をつけたか／トレイの単体は何か」の一覧（制作・発送で見るため）
+  function loadImg(src) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+  function orderImage(set) {
+    try { renderer.render(scene, camera); } catch (e) {}
+    var cv = renderer.domElement, OW = 1100, sh = Math.round(OW * cv.height / cv.width);
+    var stage = document.createElement("canvas"); stage.width = OW; stage.height = sh;
+    stage.getContext("2d").drawImage(cv, 0, 0, OW, sh);   // この時点の画面を確保（非同期の前に）
+    var chain = set.charms.filter(function (c) { return c.slot !== null; }).sort(function (a, b) { return a.slot - b.slot; });
+    var tray = set.charms.filter(function (c) { return c.slot === null; });
+    var rows = chain.map(function (c) { return { c: c, head: "チェーン " + (c.slot + 1) }; }).concat(tray.map(function (c) { return { c: c, head: "単体（トレイ）" }; }));
+    var RH = 62, cols = 2, listH = Math.ceil(rows.length / cols) * RH + 20, headH = 74;
+    return Promise.all(rows.map(function (r) { return loadImg(r.c.face === "back" && charmById[r.c.id].back ? charmById[r.c.id].back : charmById[r.c.id].file); })).then(function (imgs) {
+      var o = document.createElement("canvas"); o.width = OW; o.height = headH + sh + listH;
+      var c = o.getContext("2d"), F = "'Noto Sans JP','Jost',sans-serif";
+      c.fillStyle = "#fff"; c.fillRect(0, 0, o.width, o.height);
+      c.fillStyle = "#1A1A1A"; c.font = "600 24px " + F; c.textBaseline = "middle";
+      c.fillText(baseDef(set.base).name + "（" + (set.metal === "gold" ? "ゴールド" : "シルバー") + "）", 24, 28);
+      c.fillStyle = "#777"; c.font = "16px " + F;
+      c.fillText("チェーンにつける " + chain.length + "個 ／ チャーム単体 " + tray.length + "個", 24, 56);
+      c.drawImage(stage, 0, headH);
+      var y0 = headH + sh + 10;
+      rows.forEach(function (r, i) {
+        var x = 24 + (i % cols) * (OW / cols), y = y0 + Math.floor(i / cols) * RH;
+        c.fillStyle = r.c.slot === null ? "#F3EFE6" : "#F5F4F2"; c.fillRect(x, y, OW / cols - 36, RH - 8);
+        var im = imgs[i]; if (im) { var k = Math.min(46 / im.width, 46 / im.height); c.drawImage(im, x + 8, y + (RH - 8 - im.height * k) / 2, im.width * k, im.height * k); }
+        c.fillStyle = "#1A1A1A"; c.font = "500 17px " + F;
+        c.fillText(r.head + "　" + charmById[r.c.id].name + (r.c.face === "back" ? "（裏）" : ""), x + 66, y + (RH - 8) / 2);
+      });
+      return o.toDataURL("image/jpeg", .82);
+    });
+  }
+  function currentSetAsync() { var set = currentSet(); return orderImage(set).then(function (u) { set.orderImg = u; return set; }, function () { return set; }); }
+  // お客さん情報（必須）：名前・郵便番号・住所・メール・電話
+  var cust = {}; try { cust = JSON.parse(sessionStorage.getItem("charmix_cust") || "{}"); } catch (e) { cust = {}; }
+  function askCustomer(done) {
+    var old = document.getElementById("custModal"); if (old) old.remove();
+    var m = document.createElement("div"); m.id = "custModal"; m.className = "bf-cust";
+    function f(id, label, ph, type) { return '<label>' + label + '<input id="cu_' + id + '" type="' + (type || "text") + '" placeholder="' + (ph || "") + '" value="' + String(cust[id] || "").replace(/"/g, "&quot;") + '" autocomplete="' + ({ name: "name", zip: "postal-code", addr: "street-address", email: "email", tel: "tel" }[id]) + '"></label>'; }
+    m.innerHTML = '<div class="bf-cust-box"><p class="bf-en small">DELIVERY</p><p class="bf-cust-t">お届け先とご連絡先</p>' + f("name", "お名前", "田中 太郎") + f("zip", "郵便番号", "123-4567") + f("addr", "ご住所（都道府県から）", "東京都〇〇区…") + f("email", "メールアドレス", "you@example.com", "email") + f("tel", "電話番号", "090-0000-0000", "tel") + '<p class="bf-note" id="cuErr"></p><div class="bf-actions"><button class="bf-btn ghost" id="cuX">戻る</button><button class="bf-btn" id="cuOk">決済へ進む</button></div></div>';
+    document.body.appendChild(m);
+    function v(id) { return document.getElementById("cu_" + id).value.trim(); }
+    document.getElementById("cuX").addEventListener("click", function () { m.remove(); });
+    document.getElementById("cuOk").addEventListener("click", function () {
+      var c = { name: v("name"), zip: v("zip"), addr: v("addr"), email: v("email"), tel: v("tel") }, e = "";
+      if (!c.name) e = "お名前を入れてください。";
+      else if (!/^\d{3}-?\d{4}$/.test(c.zip.replace(/[０-９－ー]/g, function (ch) { return ch === "－" || ch === "ー" ? "-" : String.fromCharCode(ch.charCodeAt(0) - 65248); }))) e = "郵便番号を、7桁（例 123-4567）で入れてください。";
+      else if (c.addr.length < 6) e = "ご住所を、都道府県から入れてください。";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) e = "メールアドレスを確認してください。";
+      else if (c.tel.replace(/\D/g, "").length < 10) e = "電話番号を確認してください。";
+      if (e) { document.getElementById("cuErr").textContent = e; return; }
+      c.zip = c.zip.replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 65248); });
+      cust = c; try { sessionStorage.setItem("charmix_cust", JSON.stringify(c)); } catch (er) {}
+      m.remove(); done(c);
+    });
+  }
   function setLines(x) {
     var d = baseDef(x.base), chain = x.charms.filter(function (c) { return c.slot !== null; }).length, tray = x.charms.length - chain;
     return d.name + "　チェーンにつける " + chain + "個" + (tray ? "・チャーム単体 " + tray + "個" : "");
@@ -707,7 +762,7 @@
       return '<div class="bf-cart-row">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<div class="bf-cart-t"><b>' + (i + 1) + ". " + baseDef(x.base).name + "</b><span>" + setLines(x) + '</span></div><span class="bf-cart-p">' + yen(setPrice(x)) + '</span><button class="bf-cart-x" data-i="' + i + '" aria-label="取り消す">×</button></div>';
     }).join("") + '<div class="bf-price total"><span>TOTAL<small>（税込）</small></span><span>' + yen(total) + '</span></div><button class="bf-btn wide" id="orderCart">カートの内容で注文する</button><p class="bf-note" id="cartNote"></p>';
     box.querySelectorAll(".bf-cart-x").forEach(function (b) { b.addEventListener("click", function () { cart.splice(+b.dataset.i, 1); saveCart(); }); });
-    $("#orderCart").addEventListener("click", function () { placeOrder(cart, this, $("#cartNote")); });
+    $("#orderCart").addEventListener("click", function () { var b = this; askCustomer(function (c) { placeOrder(cart, b, $("#cartNote"), c); }); });
   }
   function orderMail(sets) {
     var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\n" + sets.map(function (x, i) {
@@ -718,11 +773,11 @@
     return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
   }
   // 注文：Square決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
-  function placeOrder(sets, btn, noteEl) {
+  function placeOrder(sets, btn, noteEl, customer) {
     if (!sets.length) return;
     btn.disabled = true; noteEl.textContent = "決済ページを準備しています…";
-    var payload = sets.map(function (x) { return { base: x.base, metal: x.metal, charms: x.charms }; });
-    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sets: payload }) })
+    var payload = sets.map(function (x) { return { base: x.base, metal: x.metal, charms: x.charms, img: x.orderImg || "" }; });
+    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: customer, sets: payload }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) { if (res.ok && res.j.url) { location.href = res.j.url; return; } throw new Error("unavailable"); })
       .catch(function () {
@@ -730,12 +785,17 @@
         noteEl.innerHTML = '試作版のため、オンライン決済はまだ開通していません。<a href="' + orderMail(sets) + '" style="text-decoration:underline">この内容をメールで相談する</a>';
       });
   }
-  $("#order").addEventListener("click", function () { if (!state.picked.length) return; placeOrder(cart.concat([currentSet()]), this, $("#orderNote")); });
+  $("#order").addEventListener("click", function () {
+    if (!state.picked.length) return; var btn = this;
+    currentSetAsync().then(function (cur) { askCustomer(function (c) { placeOrder(cart.concat([cur]), btn, $("#orderNote"), c); }); });
+  });
   $("#addCart").addEventListener("click", function () {     // いまの1本をカートに入れて、次をつくる
     if (!state.picked.length) return;
-    cart.push(currentSet()); saveCart();
-    state.picked = []; face = {}; E.setBase(); syncShelf(); renderCount();
-    state.base = null; go(1);
+    currentSetAsync().then(function (cur) {
+      cart.push(cur); saveCart();
+      state.picked = []; face = {}; E.setBase(); syncShelf(); renderCount();
+      state.base = null; go(1);
+    });
   });
   document.querySelectorAll("[data-metal]").forEach(function (b) {
     b.addEventListener("click", function () {
