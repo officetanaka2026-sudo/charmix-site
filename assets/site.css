@@ -150,3 +150,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .ev-points { grid-template-columns: 1fr; }
   .ev-gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 }
+
+/* nav: 主役はONLINE BUFFET / CONTACTはメール表示 */
+.nav a.nav-main { border: 1px solid var(--ink); padding: 6px 14px; margin-top: -7px; }
+.nav a[aria-current="page"] { opacity: .5; }
+.intro-cta { margin: 40px 0 0; }
+.intro-btn { display: inline-block; font-family: var(--en); font-size: 11px; letter-spacing: .24em; padding: 16px 34px; background: var(--ink); color: #fff; border: 1px solid var(--ink); transition: background .3s, color .3s; }
+.intro-btn:hover { background: #fff; color: var(--ink); }
+.contact-pop { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 100; background: #fff; border: 1px solid var(--ink); padding: 18px 22px; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.18); font-size: 12px; letter-spacing: .08em; max-width: calc(100vw - 32px); }
+.contact-pop b { display: block; font-family: var(--en); font-weight: 400; font-size: 15px; letter-spacing: .08em; margin: 6px 0 12px; user-select: all; }
+.contact-pop button { font-family: var(--en); font-size: 10px; letter-spacing: .2em; padding: 8px 16px; border: 1px solid var(--ink); background: #fff; margin: 0 4px; }
+.contact-pop button.pri { background: var(--ink); color: #fff; }
+.foot-nav { flex-wrap: wrap; justify-content: center; }

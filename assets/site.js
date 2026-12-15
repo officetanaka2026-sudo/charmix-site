@@ -68,8 +68,22 @@
   }).join("") || '<li class="soon"><span class="place">次回の出店は決まり次第、このページでお知らせします。</span></li>';
 
   // contact
-  if (info.contact) {
-    document.querySelectorAll(".js-contact").forEach(function (a) { a.href = info.contact; });
-  }
+  var mail = (info.contact || "mailto:spmdrk0118@gmail.com").replace(/^mailto:/, "");
+  document.querySelectorAll(".js-contact").forEach(function (a) {
+    a.href = "mailto:" + mail;
+    a.addEventListener("click", function (e) {   // 押すとメールアドレスを表示（コピーもできる）
+      e.preventDefault();
+      var old = document.querySelector(".contact-pop"); if (old) { old.remove(); return; }
+      var p = document.createElement("div"); p.className = "contact-pop";
+      p.innerHTML = 'お問い合わせはこちらのメールへ<b>' + mail + '</b><button class="pri" data-c>コピー</button><button data-m>メールを開く</button><button data-x>閉じる</button>';
+      p.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (t.hasAttribute("data-c")) { (navigator.clipboard ? navigator.clipboard.writeText(mail) : Promise.reject()).then(function () { t.textContent = "コピーしました"; }, function () { t.textContent = "長押しでコピー"; }); }
+        else if (t.hasAttribute("data-m")) { location.href = "mailto:" + mail; }
+        else if (t.hasAttribute("data-x")) { p.remove(); }
+      });
+      document.body.appendChild(p);
+    });
+  });
   document.getElementById("year").textContent = new Date().getFullYear();
 })();
