@@ -53,6 +53,11 @@ module.exports = async (req, res) => {
     }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.payment_link) return res.status(502).json({ error: "square_error" });
+  if (!r.ok || !j.payment_link) {
+    // 原因の切り分け用（Squareが返すエラーの種類と説明のみ。キーは含まれない）
+    const errs = (j.errors || []).map((e) => ({ code: e.code, category: e.category, field: e.field, detail: String(e.detail || "").slice(0, 200) }));
+    console.error("square_error", r.status, JSON.stringify(errs));
+    return res.status(502).json({ error: "square_error", status: r.status, env: host.includes("sandbox") ? "sandbox" : "production", errors: errs });
+  }
   return res.status(200).json({ url: j.payment_link.url || j.payment_link.long_url });
 };
