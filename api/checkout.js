@@ -16,6 +16,7 @@ const BASES = {
 const CHARM_PRICE = 1100;
 
 const { newOrderRef, decodeImage, saveOrder, sendMail, orderHtml } = require("./_order");
+const stock = require("./_stock");
 
 const toE164 = (t) => { const d = String(t || "").replace(/\D/g, ""); return d.startsWith("0") ? "+81" + d.slice(1) : d.startsWith("81") ? "+" + d : "+" + d; };
 const zenToHan = (t) => String(t || "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 65248));
@@ -60,6 +61,15 @@ module.exports = async (req, res) => {
     recSets.push({ base: set.base, baseName: base.name, metal, subtotal, charms: charms.map((c, i) => ({ id: ids[i], slot: Number.isInteger(c.slot) ? c.slot : null, face: c.face === "back" ? "back" : "front" })) });
     images.push(decodeImage(set.img));
   }
+  // 在庫の取り置き（同じチャームが複数のセットに入っていないか、残りがあるか）。支払いが完了しなければ30分で戻る。
+  const want = {};
+  recSets.forEach((st) => st.charms.forEach((c) => { want[c.id] = (want[c.id] || 0) + 1; }));
+  let held = false;
+  try {
+    const rv = await stock.reserve(ref, want);
+    if (!rv.ok) return res.status(409).json({ error: "sold_out", soldOut: rv.soldOut });
+    held = !rv.skipped;
+  } catch (e) { console.error("stock_failed", e && e.message); return res.status(503).json({ error: "stock_unavailable" }); }
   const record = { ref, createdAt: new Date().toISOString(), env: host.includes("sandbox") ? "sandbox" : "production", total, sets: recSets };
 
   // 画像と注文データ（個人情報なし）を保存。失敗しても注文は止めない。
@@ -85,6 +95,7 @@ module.exports = async (req, res) => {
     // 原因の切り分け用（Squareが返すエラーの種類と説明のみ。キーは含まれない）
     const errs = (j.errors || []).map((e) => ({ code: e.code, category: e.category, field: e.field, detail: String(e.detail || "").slice(0, 200) }));
     console.error("square_error", r.status, JSON.stringify(errs));
+    if (held) { try { await stock.release(ref); } catch (e) {} }
     return res.status(502).json({ error: "square_error", status: r.status, env: record.env, errors: errs });
   }
   record.squareOrderId = j.payment_link.order_id;

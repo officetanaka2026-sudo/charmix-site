@@ -86,6 +86,14 @@
       <div class="bf-bar-t"><b>CHOOSE CHARMS</b><small>チャームを選ぶ</small></div>
       <span class="bf-bar-n" id="plateBase"></span>
     </div>
+    <div class="bf-filter" id="filter">
+      <div class="bf-filter-row">
+        <input class="bf-search" id="q" type="search" placeholder="さがす（例：花、赤、メダル、レトロ）" autocomplete="off">
+        <button class="bf-chip" id="fToggle" type="button" aria-expanded="false">絞り込み</button>
+        <span class="bf-filter-n" id="fCount"></span>
+      </div>
+      <div class="bf-filter-groups" id="fGroups" hidden></div>
+    </div>
     <div class="bf-shelf" id="shelf"></div>
     <div class="bf-dock" id="dock">
       <div class="bf-dock-head" id="dockHead">
@@ -104,12 +112,7 @@
       <div class="bf-viewer-cv" id="viewerCv"></div>
       <canvas class="bf-viewer-spin" id="vSpin" hidden></canvas>
       <div class="bf-viewer-dims" id="vDims" hidden></div>
-      <div class="bf-viewer-photos" id="vPhotos" hidden></div>
-      <div class="bf-viewer-bar">
-        <button class="bf-chip is-active" data-vface="0">表</button>
-        <button class="bf-chip" data-vface="1" id="vBackBtn">裏</button>
-        <span class="bf-viewer-note">ドラッグで回転</span>
-      </div>
+      <div class="bf-viewer-bar"><span class="bf-viewer-note">ゆっくり回ります。触ると、手で回せます</span></div>
     </div>
   </div>
 

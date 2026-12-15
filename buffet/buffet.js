@@ -489,6 +489,7 @@
   }
   function pickedAdd(id, at, fromImg) {
     if (state.picked.indexOf(id) > -1) return false;
+    if (soldOut(id)) return false;
     if (!E.ready || !E.add(id, { at: at })) { flash($("#dock")); return false; }
     state.picked.push(id); syncShelf(); renderCount();
     if (fromImg) fly(fromImg);
@@ -504,8 +505,9 @@
     CHARMS.forEach(function (c) {
       var b = document.createElement("button"), hs = hash(c.id);
       b.className = "bf-charm"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
-      var rot = (hs % 41) - 20, sc = 0.82 + (hs % 17) / 100 * (c.scale || 1), dx = (hs % 13) - 6, dy = ((hs >> 3) % 13) - 6;
-      b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + Math.min(sc, 1.05) + ')">';
+      var rot = (hs % 9) - 4, dx = (hs % 9) - 4, dy = ((hs >> 3) % 9) - 4;
+      var sz = c.fmm ? "width:calc(var(--k) * " + c.fmm.w + ");height:calc(var(--k) * " + c.fmm.h + ");max-width:none;max-height:none;" : "";
+      b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + 'deg)">';
       var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "3Dで見る"; fb.textContent = "3D";
       fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       fb.addEventListener("click", function (e) { e.stopPropagation(); openViewer(c.id); });
@@ -513,7 +515,58 @@
       b.addEventListener("pointerdown", function (e) { startDrag(e, c.id, b.querySelector("img")); });
       shelf.appendChild(b);
     });
-    syncShelf();
+    buildFilter(); applyFilter();
+    syncShelf(); loadStock();
+  }
+  // --- 絞り込み・さがす ---
+  var FGROUPS = [["genre", "ジャンル"], ["material", "素材"], ["color", "色"], ["mood", "雰囲気"], ["size", "大きさ"]];
+  var fSel = { genre: [], material: [], color: [], mood: [], size: [] }, fQ = "";
+  function sizeClass(c) { if (!c.mm) return ""; var m = Math.max(c.mm.w, c.mm.h); return m < 28 ? "ちいさい" : m < 45 ? "ふつう" : "おおきい"; }
+  function tagsOf(c, k) { return k === "size" ? [sizeClass(c)].filter(Boolean) : ((c.tags && c.tags[k]) || []); }
+  function buildFilter() {
+    var box = $("#fGroups"); box.innerHTML = "";
+    FGROUPS.forEach(function (g) {
+      var seen = {}, list = [];
+      CHARMS.forEach(function (c) { tagsOf(c, g[0]).forEach(function (t) { if (!seen[t]) { seen[t] = 1; list.push(t); } }); });
+      if (!list.length) return;
+      var row = document.createElement("div"); row.className = "bf-fg"; row.innerHTML = "<b>" + g[1] + "</b>";
+      list.forEach(function (t) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "bf-fchip"; b.textContent = t;
+        b.addEventListener("click", function () {
+          var a = fSel[g[0]], i = a.indexOf(t); if (i > -1) a.splice(i, 1); else a.push(t);
+          b.classList.toggle("is-on", i === -1); applyFilter();
+        });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+  }
+  function applyFilter() {
+    var q = fQ.trim().toLowerCase(), n = 0;
+    shelf.querySelectorAll(".bf-charm").forEach(function (b) {
+      var c = charmById[b.dataset.id], ok = true;
+      FGROUPS.forEach(function (g) { var a = fSel[g[0]]; if (a.length && !a.some(function (t) { return tagsOf(c, g[0]).indexOf(t) > -1; })) ok = false; });
+      if (ok && q) {
+        var hay = [c.name].concat(c.tags ? [].concat(c.tags.genre || [], c.tags.material || [], c.tags.color || [], c.tags.mood || [], c.tags.words || []) : [], [sizeClass(c)]).join(" ").toLowerCase();
+        ok = q.split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
+      }
+      b.classList.toggle("is-hidden", !ok); if (ok) n++;
+    });
+    $("#fCount").textContent = n + "個";
+    var em = shelf.querySelector(".bf-empty"); if (em) em.remove();
+    if (!n) { var d = document.createElement("p"); d.className = "bf-empty"; d.textContent = "見つかりませんでした。条件を変えてみてください。"; shelf.appendChild(d); }
+  }
+  $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
+  $("#fToggle").addEventListener("click", function () { var g = $("#fGroups"); g.hidden = !g.hidden; this.setAttribute("aria-expanded", !g.hidden); this.classList.toggle("is-active", !g.hidden); });
+  // --- 在庫（売り切れ表示）。在庫管理が設定されていない間は、何も変わりません ---
+  var STOCK = null;
+  function soldOut(id) { return !!(STOCK && STOCK[id] !== undefined && STOCK[id] <= 0); }
+  function loadStock() {
+    fetch("/api/stock", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      STOCK = j && j.managed ? j.stock : null;
+      shelf.querySelectorAll(".bf-charm").forEach(function (b) { b.classList.toggle("is-soldout", soldOut(b.dataset.id)); });
+      state.picked.slice().forEach(function (id) { if (soldOut(id)) pickedRemove(id); });
+    }).catch(function () {});
   }
   function syncShelf() {
     shelf.querySelectorAll(".bf-charm").forEach(function (b) {
@@ -609,7 +662,6 @@
   function openSpin(id) {
     var c = charmById[id], cv = $("#vSpin"), cx = cv.getContext("2d");
     SP.id = id; SP.dir = c.spin.dirn || 1; SP.imgs = []; SP.n = c.spin.n; SP.pos = 0; SP.vel = 0; SP.auto = true; SP.open = true; SP.fixed = null;
-    buildPhotos(c);
     $("#viewerCv").style.display = "none"; cv.hidden = false;
     var box = cv.getBoundingClientRect(), side = Math.max(300, Math.round(box.width || 480)); cv.width = side; cv.height = side;
     for (var i = 0; i < SP.n; i++) { var im = new Image(); im.src = c.spin.dir + (i < 10 ? "0" : "") + i + ".webp"; SP.imgs.push(im); }
@@ -617,15 +669,14 @@
       cv._bound = true;
       cv.addEventListener("pointerdown", function (e) { SP.st = e.clientX; SP.auto = false; SP.vel = 0; cv.setPointerCapture(e.pointerId); });
       cv.addEventListener("pointermove", function (e) { if (SP.st === null) return; var dx = e.clientX - SP.st; SP.st = e.clientX; var dv = dx * SP.n / 360 * 1.1 * SP.dir; SP.pos += dv; SP.vel = dv; });
-      cv.addEventListener("pointerup", function () { SP.st = null; });
-      cv.addEventListener("pointercancel", function () { SP.st = null; });
+      function rel() { SP.st = null; clearTimeout(SP.t); SP.t = setTimeout(function () { SP.auto = true; }, 2500); }
+      cv.addEventListener("pointerup", rel);
+      cv.addEventListener("pointercancel", rel);
     }
-    $("#vBackBtn").style.display = "none";
-    document.querySelectorAll("[data-vface]").forEach(function (b) { b.style.display = "none"; });
     showDims(c, null);
     function loop() {
       if (!SP.open) return;
-      if (SP.auto) SP.pos += .12; else if (SP.st === null) { SP.pos += SP.vel; SP.vel *= .94; }
+      if (SP.auto) SP.pos += .09 * SP.n / 60; else if (SP.st === null) { SP.pos += SP.vel; SP.vel *= .94; }
       var k = ((Math.round(SP.pos) % SP.n) + SP.n) % SP.n, im = SP.fixed || SP.imgs[k], W2 = cv.width;
       cx.clearRect(0, 0, W2, W2);
       if (im && im.complete && im.naturalWidth) {
@@ -656,12 +707,12 @@
     var box = $("#vDims");
     if (!c.mm) { box.hidden = true; box.innerHTML = ""; return; }
     var f = function (v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); };
-    box.innerHTML = '<span><i style="background:#d9534f"></i>高さ <b>' + f(c.mm.h) + '</b>mm</span><span><i style="background:#2f7fd6"></i>横幅 <b>' + f(c.mm.w) + '</b>mm</span><span><i style="background:#2e9d5b"></i>奥行き <b>' + f(c.mm.d) + '</b>mm</span>';
+    box.innerHTML = '<span>高さ ' + f(c.mm.h) + 'mm</span><span>横幅 ' + f(c.mm.w) + 'mm</span><span>奥行き ' + f(c.mm.d) + 'mm</span>';
     box.hidden = false;
   }
   function openViewer(id) {
     if (!THREE) return;
-    SP.open = false; $("#vSpin").hidden = true; $("#vPhotos").hidden = true; $("#viewerCv").style.display = "";
+    SP.open = false; $("#vSpin").hidden = true; $("#viewerCv").style.display = "";
     document.querySelectorAll("[data-vface]").forEach(function (b) { b.style.display = ""; });
     if (charmById[id].spin) { openSpin(id); return; }
     if (!V.ready) {
@@ -682,7 +733,7 @@
     addDimBox(V.obj, id, d);
     V.yaw = face[id] ? Math.PI : 0; V.pitch = .12; V.vyaw = 0; V.auto = false; V.id = id; V.open = true;
     $("#viewer").hidden = false;
-    var has = !!charmById[id].back; $("#vBackBtn").style.display = has ? "" : "none";
+    
     document.querySelectorAll("[data-vface]").forEach(function (b) { b.classList.toggle("is-active", +b.dataset.vface === (face[id] ? 1 : 0)); });
     requestAnimationFrame(vResize); requestAnimationFrame(vLoop);
   }
@@ -709,7 +760,7 @@
     if (!V.dragging) { V.yaw += V.vyaw; V.vyaw *= .94; }
     V.obj.rotation.set(V.pitch, V.yaw, 0); V.renderer.render(V.scene, V.camera); requestAnimationFrame(vLoop);
   }
-  function closeViewer() { V.open = false; SP.open = false; $("#vPhotos").hidden = true; $("#viewer").hidden = true; }
+  function closeViewer() { V.open = false; SP.open = false; $("#viewer").hidden = true; }
   $("#viewerX").addEventListener("click", closeViewer);
   $("#viewer").addEventListener("click", function (e) { if (e.target === this) closeViewer(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && V.open) closeViewer(); });
@@ -855,7 +906,14 @@
     var payload = sets.map(function (x) { return { base: x.base, metal: x.metal, charms: x.charms, img: x.orderImg || "" }; });
     fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: customer, sets: payload }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) { if (res.ok && res.j.url) { location.href = res.j.url; return; } throw new Error("unavailable"); })
+      .then(function (res) {
+        if (res.ok && res.j.url) { location.href = res.j.url; return; }
+        if (res.j && res.j.error === "sold_out") {
+          btn.disabled = false; var nm = (res.j.soldOut || []).map(function (i) { return charmById[i] ? charmById[i].name : i; }).join("、");
+          noteEl.textContent = "ごめんなさい、「" + nm + "」はたった今売り切れました。選び直してください。"; loadStock(); return;
+        }
+        throw new Error("unavailable");
+      })
       .catch(function () {
         btn.disabled = false;
         noteEl.innerHTML = '試作版のため、オンライン決済はまだ開通していません。<a href="' + orderMail(sets) + '" style="text-decoration:underline">この内容をメールで相談する</a>';

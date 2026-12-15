@@ -5,6 +5,7 @@
 
 const crypto = require("crypto");
 const { sendMail } = require("./_order");
+const stock = require("./_stock");
 
 module.exports.config = { api: { bodyParser: false } };
 
@@ -31,6 +32,7 @@ module.exports = async (req, res) => {
   if (!r.ok || !o) return res.status(502).json({ error: "order_fetch_failed" });
 
   const ref = (o.metadata && o.metadata.order_ref) || o.reference_id || o.id;
+  try { await stock.commit(ref); } catch (e) { console.error("stock_commit_failed", e && e.message); }
   const rec = ((o.fulfillments || [])[0] || {}).shipment_details || {};
   const rcp = rec.recipient || {}, ad = rcp.address || {};
   const amount = pay.amount_money ? pay.amount_money.amount : (o.total_money || {}).amount;
