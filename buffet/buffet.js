@@ -90,10 +90,10 @@
     c.beginPath(); c.ellipse(0, 0, long, rr0, 0, 0, Math.PI * 2);
     c.lineWidth = 3.2; c.strokeStyle = "rgba(0,0,0,.22)"; c.stroke();            // 影
     var g = c.createLinearGradient(0, -rr0, 0, rr0);
-    g.addColorStop(0, "#FAFBFC"); g.addColorStop(.4, "#A9AEB6"); g.addColorStop(.6, "#6E737B"); g.addColorStop(1, "#D6D9DE");
+    g.addColorStop(0, "#BEC0C2"); g.addColorStop(.4, "#8E9092"); g.addColorStop(.6, "#5E6063"); g.addColorStop(1, "#A4A6A9");
     c.lineWidth = 2.2; c.strokeStyle = g; c.stroke();
     c.beginPath(); c.ellipse(0, 0, long, rr0, 0, Math.PI * 1.08, Math.PI * 1.62);
-    c.lineWidth = 1; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke();         // ハイライト
+    c.lineWidth = 1; c.strokeStyle = "rgba(225,227,229,.55)"; c.stroke();         // ハイライト
     c.restore();
   }
 
