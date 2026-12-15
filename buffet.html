@@ -37,6 +37,7 @@
       <p class="bf-en">CHOOSE YOUR BASE</p>
       <h1 class="bf-h">ベースを選ぶ</h1>
       <p class="bf-lead">まずは土台になるベースを選んでください。</p>
+      <div class="bf-cart" id="cart" hidden></div>
       <div class="bf-bases" id="bases"></div>
     </section>
 
@@ -63,8 +64,12 @@
         <p class="bf-en small">YOUR ORDER</p>
         <div class="bf-price"><span id="sBaseName">BASE</span><span id="sBase"></span></div>
         <div class="bf-price"><span>CHARMS <em id="sN"></em></span><span id="sCharms"></span></div>
+        <div class="bf-price" id="sTrayRow" hidden><span>CHARMS <em id="sTrayN"></em></span><span id="sTray"></span></div>
+        <div class="bf-price" id="sCartRow" hidden><span><em id="sCartN"></em></span><span id="sCart"></span></div>
         <div class="bf-price total"><span>TOTAL<small>（税込）</small></span><span id="sTotal"></span></div>
         <button class="bf-btn wide" id="order">この内容で注文する</button>
+        <button class="bf-btn wide ghost" id="addCart">カートに入れて、もう1本つくる</button>
+        <p class="bf-note">ベースにつけたチャームは、そのベースのセットです。トレイに残したチャームは、チャーム単体としてのご購入になります（1個1,100円）。別のベースも選んで、続けてカートに入れられます。</p>
         <p class="bf-note" id="orderNote"></p>
         <div class="bf-actions">
           <button class="bf-btn ghost" id="back3">← チャームを選び直す</button>

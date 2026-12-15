@@ -372,6 +372,8 @@
     it.mode = t === "slot" ? "slot" : "tray";
     if (t === "slot") { it.slot = i; it.well = -1; E.slotOwner[i] = it; } else { it.well = i; it.slot = -1; E.trayOwner[i] = it; }
     if (E.ready && E.mount) paintBg();
+    if (state.base) renderCount();
+    if (state.step === 3 && state.base) updateSummary();
   }
   function release(it) { if (it.slot >= 0 && E.slotOwner[it.slot] === it) E.slotOwner[it.slot] = null; if (it.well >= 0 && E.trayOwner[it.well] === it) E.trayOwner[it.well] = null; if (E.ready && E.mount) paintBg(); }
   function targetOf(it) {
@@ -518,9 +520,8 @@
     });
   }
   function renderCount() {
-    var def = baseDef(state.base);
-    
-    $("#plateCount").textContent = state.picked.length + " / " + def.capacity;
+    var def = baseDef(state.base), ch = E.ready ? E.slotOwner.filter(Boolean).length : 0, tr = state.picked.length - ch;
+    $("#plateCount").textContent = "チェーン " + ch + "/" + def.capacity + "　トレイ " + tr + "/" + def.capacity;
     $("#next2").disabled = state.picked.length === 0;
   }
   function flash(el) { el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 }); }
@@ -644,33 +645,69 @@
 
   // ===== STEP 3: MAKE（同じ3D画面を大きく表示。料金は下） =====
   function updateSummary() {
-    var def = baseDef(state.base), n = state.picked.length, ch = CFG.charmPrice * n;
+    var def = baseDef(state.base), n = state.picked.length, ch = CFG.charmPrice * n, onChain = E.slotOwner.filter(Boolean).length;
     $("#sBaseName").textContent = def.name + "  " + def.ja; $("#sBase").textContent = yen(def.price);
-    $("#sN").textContent = "× " + n; $("#sCharms").textContent = yen(ch); $("#sTotal").textContent = yen(def.price + ch);
+    $("#sN").textContent = "ベースにつける × " + onChain; $("#sCharms").textContent = yen(CFG.charmPrice * onChain);
+    $("#sTrayN").textContent = "チャーム単体（トレイ）× " + (n - onChain); $("#sTray").textContent = yen(CFG.charmPrice * (n - onChain));
+    $("#sTrayRow").hidden = n - onChain === 0;
+    var cartTotal = cart.reduce(function (a, x) { return a + setPrice(x); }, 0);
+    $("#sCartRow").hidden = !cart.length; $("#sCartN").textContent = "カートの商品 × " + cart.length; $("#sCart").textContent = yen(cartTotal);
+    $("#sTotal").textContent = yen(def.price + ch + cartTotal);
     $("#status").textContent = n ? "" : "チャームを選んでください。";
   }
   function orderLayout() {
     return E.items.slice().sort(function (a, b) { return (a.mode === "slot" ? a.slot : 99 + a.well) - (b.mode === "slot" ? b.slot : 99 + b.well); }).map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null, face: face[it.id] ? "back" : "front" }; });
   }
-  function orderMail() {
-    var def = baseDef(state.base), lay = orderLayout();
-    var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\nベース：" + def.ja + "（" + state.metal.toUpperCase() + "）\nチャーム（" + lay.length + "個）：\n" +
-      lay.map(function (l, i) { return (i + 1) + ". " + charmById[l.id].name + "（" + (l.slot === null ? "トレー" : "位置 " + (l.slot + 1)) + "・" + (l.face === "back" ? "裏" : "表") + "）"; }).join("\n") +
-      "\n\n合計：" + yen(def.price + CFG.charmPrice * lay.length) + "（税込）\n";
+  function setPrice(x) { return baseDef(x.base).price + CFG.charmPrice * x.charms.length; }
+  // ===== カート（複数セットをまとめて注文） =====
+  var cart = [];
+  try { cart = JSON.parse(sessionStorage.getItem("charmix_cart") || "[]").filter(function (x) { return x && x.base && x.charms; }); } catch (e) { cart = []; }
+  function saveCart() { try { sessionStorage.setItem("charmix_cart", JSON.stringify(cart)); } catch (e) {} renderCart(); }
+  function snapshot() {   // いまのセットの小さな画像（カート表示用）
+    try { setHot(null); renderer.render(scene, camera); var cv = renderer.domElement, k = 240 / cv.width, t = document.createElement("canvas"); t.width = 240; t.height = Math.round(cv.height * k); t.getContext("2d").drawImage(cv, 0, 0, t.width, t.height); return t.toDataURL("image/jpeg", .72); } catch (e) { return ""; }
+  }
+  function currentSet() { return { base: state.base, metal: state.metal, charms: orderLayout(), img: snapshot() }; }
+  function setLines(x) {
+    var d = baseDef(x.base), chain = x.charms.filter(function (c) { return c.slot !== null; }).length, tray = x.charms.length - chain;
+    return d.name + "　チェーンにつける " + chain + "個" + (tray ? "・チャーム単体 " + tray + "個" : "");
+  }
+  function renderCart() {
+    var box = $("#cart"); if (!box) return;
+    box.hidden = !cart.length; if (!cart.length) return;
+    var total = cart.reduce(function (a, x) { return a + setPrice(x); }, 0);
+    box.innerHTML = '<p class="bf-en small">CART</p>' + cart.map(function (x, i) {
+      return '<div class="bf-cart-row">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<div class="bf-cart-t"><b>' + (i + 1) + ". " + baseDef(x.base).name + "</b><span>" + setLines(x) + '</span></div><span class="bf-cart-p">' + yen(setPrice(x)) + '</span><button class="bf-cart-x" data-i="' + i + '" aria-label="取り消す">×</button></div>';
+    }).join("") + '<div class="bf-price total"><span>TOTAL<small>（税込）</small></span><span>' + yen(total) + '</span></div><button class="bf-btn wide" id="orderCart">カートの内容で注文する</button><p class="bf-note" id="cartNote"></p>';
+    box.querySelectorAll(".bf-cart-x").forEach(function (b) { b.addEventListener("click", function () { cart.splice(+b.dataset.i, 1); saveCart(); }); });
+    $("#orderCart").addEventListener("click", function () { placeOrder(cart, this, $("#cartNote")); });
+  }
+  function orderMail(sets) {
+    var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\n" + sets.map(function (x, i) {
+      var d = baseDef(x.base);
+      return "【" + (i + 1) + "本目】ベース：" + d.ja + "\n" + x.charms.map(function (l, j) { return "  " + (j + 1) + ". " + charmById[l.id].name + "（" + (l.slot === null ? "トレイ＝単体" : "ベースの位置 " + (l.slot + 1)) + "・" + (l.face === "back" ? "裏" : "表") + "）"; }).join("\n") + "\n  小計：" + yen(setPrice(x));
+    }).join("\n\n") + "\n\n合計：" + yen(sets.reduce(function (a, x) { return a + setPrice(x); }, 0)) + "（税込）\n";
     var to = (window.CHARMIX_INFO && CHARMIX_INFO.contact) || CFG.contact;
     return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
   }
   // 注文：Stripe決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
-  $("#order").addEventListener("click", function () {
-    var btn = this; if (!state.picked.length) return;
-    btn.disabled = true; $("#orderNote").textContent = "決済ページを準備しています…";
-    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base: state.base, metal: state.metal, charms: orderLayout() }) })
+  function placeOrder(sets, btn, noteEl) {
+    if (!sets.length) return;
+    btn.disabled = true; noteEl.textContent = "決済ページを準備しています…";
+    var payload = sets.map(function (x) { return { base: x.base, metal: x.metal, charms: x.charms }; });
+    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sets: payload }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) { if (res.ok && res.j.url) { location.href = res.j.url; return; } throw new Error("unavailable"); })
       .catch(function () {
         btn.disabled = false;
-        $("#orderNote").innerHTML = '試作版のため、オンライン決済はまだ開通していません。<a href="' + orderMail() + '" style="text-decoration:underline">この内容をメールで相談する</a>';
+        noteEl.innerHTML = '試作版のため、オンライン決済はまだ開通していません。<a href="' + orderMail(sets) + '" style="text-decoration:underline">この内容をメールで相談する</a>';
       });
+  }
+  $("#order").addEventListener("click", function () { if (!state.picked.length) return; placeOrder(cart.concat([currentSet()]), this, $("#orderNote")); });
+  $("#addCart").addEventListener("click", function () {     // いまの1本をカートに入れて、次をつくる
+    if (!state.picked.length) return;
+    cart.push(currentSet()); saveCart();
+    state.picked = []; face = {}; E.setBase(); syncShelf(); renderCount();
+    state.base = null; go(1);
   });
   document.querySelectorAll("[data-metal]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -708,7 +745,9 @@
     li.style.cursor = "pointer";
     li.addEventListener("click", function () { var i = +li.dataset.step; if (i === 1 || (i === 2 && state.base) || (i === 3 && state.base && state.picked.length)) go(i); });
   });
+  renderCart();
   if (/[?&]paid=1/.test(location.search)) {
+    try { sessionStorage.removeItem("charmix_cart"); } catch (e) {} cart = []; renderCart();
     $("#step1 .bf-lead").innerHTML = "ご注文ありがとうございます。決済が完了しました。内容を確認のうえ、メールでご連絡します。";
   }
   window.__bf = { state: state, E: E, face: face, geometry: geometry };

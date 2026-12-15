@@ -18,13 +18,9 @@ module.exports = async (req, res) => {
   if (!key) return res.status(501).json({ error: "payment_not_configured" });
 
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-  const base = BASES[body.base];
-  const charms = Array.isArray(body.charms) ? body.charms : [];
-  if (!base || charms.length < 1 || charms.length > base.capacity) return res.status(400).json({ error: "invalid_order" });
-  const ids = charms.map((c) => String((c && c.id) || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40));
-  if (new Set(ids).size !== ids.length) return res.status(400).json({ error: "duplicate_charm" });
-  const metal = body.metal === "silver" ? "silver" : "gold";
-
+  // 複数セット（カート）に対応。1セット＝ベース1つ＋チャーム。ベースにつけられるのは capacity 個まで、トレイ（チャーム単体）も capacity 個まで。
+  const sets = Array.isArray(body.sets) ? body.sets : [body];
+  if (sets.length < 1 || sets.length > 10) return res.status(400).json({ error: "invalid_order" });
   const origin = process.env.SITE_URL || `https://${req.headers.host}`;
   const f = new URLSearchParams();
   f.set("mode", "payment");
@@ -33,17 +29,30 @@ module.exports = async (req, res) => {
   f.set("locale", "ja");
   f.set("shipping_address_collection[allowed_countries][0]", "JP");
   f.set("phone_number_collection[enabled]", "true");
-  f.set("line_items[0][quantity]", "1");
-  f.set("line_items[0][price_data][currency]", "jpy");
-  f.set("line_items[0][price_data][unit_amount]", String(base.price));
-  f.set("line_items[0][price_data][product_data][name]", `CHARMIX ベース：${base.name}（${metal === "gold" ? "ゴールド" : "シルバー"}）`);
-  f.set("line_items[1][quantity]", String(ids.length));
-  f.set("line_items[1][price_data][currency]", "jpy");
-  f.set("line_items[1][price_data][unit_amount]", String(CHARM_PRICE));
-  f.set("line_items[1][price_data][product_data][name]", "CHARMIX チャーム");
-  f.set("metadata[base]", body.base);
-  f.set("metadata[metal]", metal);
-  f.set("metadata[charms]", charms.map((c, i) => `${ids[i]}@${Number.isInteger(c.slot) ? c.slot + 1 : "-"}`).join(",").slice(0, 480));
+  let li = 0;
+  for (let si = 0; si < sets.length; si++) {
+    const set = sets[si] || {};
+    const base = BASES[set.base];
+    const charms = Array.isArray(set.charms) ? set.charms : [];
+    if (!base || charms.length < 1 || charms.length > base.capacity * 2) return res.status(400).json({ error: "invalid_order" });
+    const onChain = charms.filter((c) => c && Number.isInteger(c.slot)).length;
+    if (onChain > base.capacity) return res.status(400).json({ error: "invalid_order" });
+    const ids = charms.map((c) => String((c && c.id) || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40));
+    if (new Set(ids).size !== ids.length) return res.status(400).json({ error: "duplicate_charm" });
+    const metal = set.metal === "silver" ? "silver" : "gold";
+    const tag = sets.length > 1 ? `【${si + 1}本目】` : "";
+    f.set(`line_items[${li}][quantity]`, "1");
+    f.set(`line_items[${li}][price_data][currency]`, "jpy");
+    f.set(`line_items[${li}][price_data][unit_amount]`, String(base.price));
+    f.set(`line_items[${li}][price_data][product_data][name]`, `${tag}CHARMIX ベース：${base.name}（${metal === "gold" ? "ゴールド" : "シルバー"}）`);
+    li++;
+    f.set(`line_items[${li}][quantity]`, String(ids.length));
+    f.set(`line_items[${li}][price_data][currency]`, "jpy");
+    f.set(`line_items[${li}][price_data][unit_amount]`, String(CHARM_PRICE));
+    f.set(`line_items[${li}][price_data][product_data][name]`, `${tag}CHARMIX チャーム（ベースにつける ${onChain}個・単体 ${ids.length - onChain}個）`);
+    li++;
+    f.set(`metadata[set${si + 1}]`, `${set.base}/${metal}/` + charms.map((c, i) => `${ids[i]}@${Number.isInteger(c.slot) ? c.slot + 1 : "-"}`).join(",").slice(0, 440));
+  }
 
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
