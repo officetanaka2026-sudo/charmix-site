@@ -14,16 +14,16 @@
   if (window.CHARMIX_INFO && CHARMIX_INFO.contact) document.querySelectorAll(".js-contact").forEach(function (a) { a.href = CHARMIX_INFO.contact; });
 
   // ===== geometry (canvas logical size 800 x 1000) =====
-  var W = 800, H = 726, BASE_H = 600, TRAY_Y = 618;   // 上：ベース、下：トレー（8枠）
+  var W = 800, H = 494, BASE_H = 410, TRAY_Y = 416, VERT = false, TRAY_S = .42;   // 上：ベース、下：トレー（8枠）
   var METAL = { gold: { dark: "#A8832A", light: "#EBD684" }, silver: { dark: "#7D8087", light: "#E4E6EA" } };
   function baseDef(id) { return CFG.bases.filter(function (b) { return b.id === id; })[0]; }
 
   var CARAB = { "carabiner-s": { cw: 64, ch: 104, bar: 400 }, "carabiner-l": { cw: 104, ch: 170, bar: 560 } };
   // 写真のベース：画面(800x600)の中での置き場所と、チャームをつける位置
   var PHOTO = {
-    "bracelet":    { x: 40,  y: 80,  w: 720, src: "stage-bracelet" },   // ちょっと湾曲した画像
-    "carabiner-s": { x: 0, y: 24, h: 470, vertical: true },             // 一個前の画面と同じ画像を縦置き
-    "carabiner-l": { x: 0, y: 24, h: 470, vertical: true }
+    "bracelet":    { x: 40,  y: 36,  w: 720, src: "stage-bracelet" },   // ちょっと湾曲した画像
+    "carabiner-s": { x: 0, y: 16, h: 440, vertical: true },             // 一個前の画面と同じ画像を縦置き
+    "carabiner-l": { x: 0, y: 16, h: 440, vertical: true }
   };
   var photoImg = {};
   function loadPhoto(id) {
@@ -43,14 +43,17 @@
     var P = PHOTO[id], im = photoImg[id], iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
     var ar = iw ? iw / ih : { "bracelet": 2.95, "carabiner-s": 1 / 6.03, "carabiner-l": 1 / 5.48 }[id];
     var w = P.w || P.h * ar, h = P.h || P.w / ar;
-    return { x: P.vertical ? 400 - w / 2 : P.x, y: P.y, w: w, h: h };
+    return { x: P.vertical ? (W - 120) / 2 - w / 2 : P.x, y: P.y, w: w, h: h };
   }
+  // ブレスレット画像のチェーン中心線（横位置u → 縦位置の割合）
+  var BR_LINE = [[.1,.40],[.144,.483],[.188,.595],[.232,.673],[.276,.736],[.32,.797],[.364,.853],[.408,.894],[.452,.922],[.496,.937],[.54,.942],[.584,.934],[.628,.91],[.672,.874],[.716,.823],[.76,.764],[.804,.698],[.848,.615],[.892,.498],[.936,.355],[.98,.21]];
+  function braceY(u) { for (var i = 1; i < BR_LINE.length; i++) { if (u <= BR_LINE[i][0]) { var a = BR_LINE[i - 1], b = BR_LINE[i], f = (u - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * f; } } return BR_LINE[BR_LINE.length - 1][1]; }
   function geometry(id, n) {
     var slots = [], i, r = photoRect(id), t, x, y;
     for (i = 0; i < n; i++) {
       t = (i + .5) / n;
       if (id === "bracelet") {               // 弓なり：端が高く、真ん中が低い
-        var u = .17 + (.96 - .17) * t; x = r.x + r.w * u; y = r.y + r.h * (.93 - 3.83 * Math.pow(u - .5, 2)) - 4;
+        var u = .17 + (.96 - .17) * t; x = r.x + r.w * u; y = r.y + r.h * braceY(u);
         slots.push({ x: x, y: y + 6, by: y, bx: x, a0: (n / 2 - .5 - i) / (n / 2) * .38 });
       } else {                               // 縦に垂れるチェーン：左右交互につける
         var v = .36 + (.96 - .36) * t, yy = r.y + r.h * v, cx = r.x + r.w / 2;
@@ -240,15 +243,28 @@
   // チャームの居場所：mode "slot"=チェーンについている / "tray"=トレーの枠に置いてある / "drag"=持っている
   var E = { ready: false, items: [], slotOwner: [], trayOwner: [], hot: null, running: false, mount: null, last: 0, drag: null };
   var bgCanvas = document.createElement("canvas"), SC = 1.5; bgCanvas.width = W * SC; bgCanvas.height = H * SC;
-  var renderer, camera, scene, bgTex, ringMat, raycaster, ptr = { x: -999, y: -999, vx: 0, t: 0 };
+  var renderer, camera, scene, bgm, bgTex, ringMat, raycaster, ptr = { x: -999, y: -999, vx: 0, t: 0 };
   var tapInfo = { id: null, t: 0 };
-  var TRAY_S = .5;   // トレー内の表示倍率
 
   function wellsNow() {
-    var n = E.trayOwner.length, out = [], x0 = 56, wdt = W - 112, step = wdt / Math.max(n, 1);
-    for (var i = 0; i < n; i++) out.push({ x: x0 + step * (i + .5), y: TRAY_Y + 54 });
+    var n = E.trayOwner.length, out = [], i, step;
+    if (VERT) { step = (H - 64) / Math.max(n, 1); for (i = 0; i < n; i++) out.push({ x: W - 58, y: 32 + step * (i + .5) }); }
+    else { step = (W - 100) / Math.max(n, 1); for (i = 0; i < n; i++) out.push({ x: 50 + step * (i + .5), y: TRAY_Y + 38 }); }
     return out;
   }
+  // ベースに合わせてトレーと画面の形を変える（ブレスレット＝横長のトレー、カラビナ＝縦長のトレー）
+  function setLayout(id) {
+    VERT = id !== "bracelet";
+    if (VERT) { W = 620; H = 548; TRAY_S = .42; } else { W = 800; BASE_H = 410; TRAY_Y = 416; H = 494; TRAY_S = .42; }
+    bgCanvas.width = W * SC; bgCanvas.height = H * SC; if (bgTex) bgTex.dispose();
+    if (E.ready) {
+      camera.right = W; camera.bottom = -H; camera.updateProjectionMatrix();
+      bgm.geometry.dispose(); bgm.geometry = new THREE.PlaneGeometry(W, H); bgm.position.set(W / 2, -H / 2, -500);
+      resizeEngine();
+    }
+    document.documentElement.style.setProperty("--bf-ar", (W / H).toFixed(3));
+  }
+  function inTray(p) { return VERT ? p.x >= W - 118 : p.y >= TRAY_Y - 10; }
 
   function initEngine() {
     renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -257,7 +273,7 @@
     camera = new THREE.OrthographicCamera(0, W, 0, -H, 1, 1500); camera.position.z = 300;
     scene = new THREE.Scene(); addLights(scene);
     bgTex = new THREE.CanvasTexture(bgCanvas); bgTex.colorSpace = THREE.SRGBColorSpace;
-    var bgm = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: bgTex }));
+    bgm = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: bgTex }));
     bgm.position.set(W / 2, -H / 2, -500); scene.add(bgm);
     ringMat = new THREE.MeshStandardMaterial({ color: 0xa8832a, roughness: .35, metalness: .7 });
     raycaster = new THREE.Raycaster();
@@ -279,17 +295,18 @@
     c.setTransform(SC, 0, 0, SC, 0, 0);
     drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1, used: E.slotOwner.map(function (o) { return !!o; }) });
     // トレー（置き場）
-    c.fillStyle = "#FFFFFF"; rr(c, 40, TRAY_Y, W - 80, 104, 16); c.fill();
+    c.fillStyle = "#FFFFFF"; if (VERT) rr(c, W - 112, 12, 100, H - 24, 16); else rr(c, 24, TRAY_Y, W - 48, 76, 16); c.fill();
     c.lineWidth = 2; c.strokeStyle = "#E4E1DB"; c.stroke();
     wellsNow().forEach(function (w, i) {
       var on = hot && hot.t === "well" && hot.i === i;
-      c.beginPath(); c.arc(w.x, w.y, 31, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
+      c.beginPath(); c.arc(w.x, w.y, 27, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
       c.lineWidth = on ? 3 : 1.5; c.strokeStyle = on ? "#1A1A1A" : "#E1DED8"; c.stroke();
     });
     bgTex.needsUpdate = true;
     ringMat.color.set(METAL[state.metal].dark);
   }
   E.setBase = function () {
+    setLayout(state.base);
     E.items.forEach(function (it) { scene.remove(it.g); }); E.items = [];
     var cap = baseDef(state.base).capacity; E.slotOwner = []; E.trayOwner = [];
     for (var i = 0; i < cap; i++) { E.slotOwner.push(null); E.trayOwner.push(null); }
@@ -325,7 +342,7 @@
   // 画面の点から「落とせる場所」を探す（上半分=チェーン、下=トレー）
   function dropTarget(p, ax, ay, ignore, freeOnly) {
     if (!p.inside) return null;
-    if (p.y >= TRAY_Y - 10) { var w = nearestWell(p.x, p.y, 90, freeOnly, ignore); return w >= 0 ? { t: "well", i: w } : null; }
+    if (inTray(p)) { var w = nearestWell(p.x, p.y, 90, freeOnly, ignore); return w >= 0 ? { t: "well", i: w } : null; }
     var s = nearestSlot(ax, ay, 170, freeOnly, ignore); return s >= 0 ? { t: "slot", i: s } : null;
   }
   function setHot(h) { var a = E.hot, same = (!a && !h) || (a && h && a.t === h.t && a.i === h.i); if (!same) { E.hot = h; paintBg(); } }
