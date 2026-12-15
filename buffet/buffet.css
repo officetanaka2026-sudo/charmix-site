@@ -202,3 +202,10 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 
 .bf-viewer-spin { width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; display: block; }
 .bf-viewer-spin[hidden] { display: none; }
+
+.bf-viewer-photos { display: flex; gap: 6px; justify-content: center; margin: 6px 0 2px; }
+.bf-viewer-photos[hidden] { display: none; }
+.bf-viewer-photos button { width: 70px; padding: 4px 4px 3px; background: #fff; border: 1px solid #e3e0da; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.bf-viewer-photos button.is-active { border-color: #1a1a1a; box-shadow: 0 0 0 1px #1a1a1a; }
+.bf-viewer-photos img { width: 100%; height: 52px; object-fit: contain; }
+.bf-viewer-photos span { font-size: 10px; color: #555; letter-spacing: .04em; white-space: nowrap; }
