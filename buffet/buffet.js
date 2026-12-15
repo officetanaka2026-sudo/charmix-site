@@ -51,10 +51,10 @@
       t = (i + .5) / n;
       if (id === "bracelet") {               // 弓なり：端が高く、真ん中が低い
         var u = .17 + (.96 - .17) * t; x = r.x + r.w * u; y = r.y + r.h * (.93 - 3.83 * Math.pow(u - .5, 2)) - 4;
-        slots.push({ x: x, y: y + (i % 2 ? 30 : 0), by: y, bx: x });
+        slots.push({ x: x, y: y + 6, by: y, bx: x, a0: (n / 2 - .5 - i) / (n / 2) * .38 });
       } else {                               // 縦に垂れるチェーン：左右交互につける
         var v = .36 + (.96 - .36) * t, yy = r.y + r.h * v, cx = r.x + r.w / 2;
-        slots.push({ x: cx + (i % 2 ? 24 : -24), y: yy + 14, by: yy, bx: cx });
+        slots.push({ x: cx + (i % 2 ? 12 : -12), y: yy + 8, by: yy, bx: cx, a0: i % 2 ? -.62 : .62 });
       }
     }
     return slots;
@@ -82,13 +82,13 @@
 
   // 丸カン：チェーンの点(x1,y1)とチャームの輪(x2,y2)を通す金属の輪
   function jumpRing(c, x1, y1, x2, y2) {
-    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rr0 = 5.5, long = Math.max(L / 2 + rr0, rr0);
+    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rr0 = 3.6, long = Math.max(L / 2 + rr0, rr0);
     c.save(); c.translate((x1 + x2) / 2, (y1 + y2) / 2); c.rotate(L < 1 ? 0 : a);
     c.beginPath(); c.ellipse(0, 0, long, rr0, 0, 0, Math.PI * 2);
-    c.lineWidth = 4.6; c.strokeStyle = "rgba(0,0,0,.22)"; c.stroke();            // 影
+    c.lineWidth = 3.2; c.strokeStyle = "rgba(0,0,0,.22)"; c.stroke();            // 影
     var g = c.createLinearGradient(0, -rr0, 0, rr0);
     g.addColorStop(0, "#FAFBFC"); g.addColorStop(.4, "#A9AEB6"); g.addColorStop(.6, "#6E737B"); g.addColorStop(1, "#D6D9DE");
-    c.lineWidth = 3.2; c.strokeStyle = g; c.stroke();
+    c.lineWidth = 2.2; c.strokeStyle = g; c.stroke();
     c.beginPath(); c.ellipse(0, 0, long, rr0, 0, Math.PI * 1.08, Math.PI * 1.62);
     c.lineWidth = 1; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke();         // ハイライト
     c.restore();
@@ -387,7 +387,9 @@
     it.ring.visible = it.mode === "drag";
   }
   function stepItems(dt) {
+    var SL = E.slotOwner.length ? slotsNow() : [];
     E.items.forEach(function (it) {
+      var a0 = it.mode === "slot" && SL[it.slot] ? SL[it.slot].a0 || 0 : 0;
       var ox = it.px, t;
       if (it.mode === "drag") { t = { x: E.drag.x - E.drag.ox, y: E.drag.y - E.drag.oy, s: 1.1 }; var k = Math.min(1, dt * 28); it.px += (t.x - it.px) * k; it.py += (t.y - it.py) * k; }
       else { t = targetOf(it); var k2 = Math.min(1, dt * 12); it.px += (t.x - it.px) * k2; it.py += (t.y - it.py) * k2; }
@@ -397,7 +399,7 @@
       it.vx = (it.px - ox) / Math.max(dt, 1e-3);
       ax = Math.max(-9000, Math.min(9000, ax));
       var L = Math.max(46, it.h * .55), gr = 2600, kRest = it.mode === "tray" ? 80 : 0;
-      it.av += (-(gr / L) * Math.sin(it.a) - (ax / L) * Math.cos(it.a) - kRest * it.a - (it.mode === "tray" ? 12 : 2.4) * it.av) * dt; it.a += it.av * dt;
+      it.av += (-(gr / L) * Math.sin(it.a - a0) - (ax / L) * Math.cos(it.a) - kRest * it.a - (it.mode === "tray" ? 12 : 2.4) * it.av) * dt; it.a += it.av * dt;
       if (it.a > 1.4) { it.a = 1.4; it.av *= -.3; } if (it.a < -1.4) { it.a = -1.4; it.av *= -.3; }
       applyItem(it);
     });
