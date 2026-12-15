@@ -128,14 +128,14 @@
   ];
   GROUPS.forEach(function (g) {
     var sec = document.createElement("div"); sec.className = "bf-group bf-group-" + g.key;
-    sec.innerHTML = '<p class="bf-gen">' + g.en + '</p><p class="bf-gja">' + g.ja + '</p><div class="bf-grow"></div>';
+    sec.innerHTML = '<p class="bf-gen">' + g.en + '</p><div class="bf-grow"></div>';
     var row = sec.querySelector(".bf-grow");
     g.ids.forEach(function (id) {
       var b = CFG.bases.filter(function (x) { return x.id === id; })[0]; if (!b) return;
       var tall = id !== "bracelet", CW = tall ? 600 : 1200, CH = tall ? 800 : 520;
       var el = document.createElement("button");
       el.className = "bf-base " + (tall ? "is-tall" : "is-wide");
-      el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
+      el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas>'; el.setAttribute("aria-label", b.name + " " + b.ja);
       var cv = el.querySelector("canvas"), c = cv.getContext("2d");
       c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH);
       var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）

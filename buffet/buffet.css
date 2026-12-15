@@ -29,7 +29,7 @@
 /* step 1 */
 .bf-bases { max-width: 880px; margin: 0 auto; }
 .bf-group { margin: 0 0 56px; }
-.bf-gen { font-family: var(--en); font-size: 15px; letter-spacing: .3em; margin: 0; text-align: center; }
+.bf-gen { font-family: var(--en); font-size: 15px; letter-spacing: .3em; margin: 0 0 22px; text-align: center; }
 .bf-gja { color: var(--muted); font-size: 11px; letter-spacing: .14em; margin: 4px 0 22px; text-align: center; }
 .bf-grow { display: grid; gap: 28px; margin: 0 auto; }
 .bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 1fr); max-width: 600px; }
