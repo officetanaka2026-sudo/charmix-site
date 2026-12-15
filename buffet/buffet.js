@@ -160,7 +160,7 @@
           c.drawImage(ph, (CW - w2) / 2, (CH - h2) / 2, w2, h2);
         }
       };
-      ph.src = "buffet/bases/" + (PHOTO[b.id] && PHOTO[b.id].src || b.id) + ".webp";
+      ph.src = "buffet/bases/" + b.id + ".webp";
       el.addEventListener("click", function () { selectBase(b.id); });
       row.appendChild(el);
     });
