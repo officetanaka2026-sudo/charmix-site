@@ -717,7 +717,7 @@
     var to = (window.CHARMIX_INFO && CHARMIX_INFO.contact) || CFG.contact;
     return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
   }
-  // 注文：Stripe決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
+  // 注文：Square決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
   function placeOrder(sets, btn, noteEl) {
     if (!sets.length) return;
     btn.disabled = true; noteEl.textContent = "決済ページを準備しています…";
