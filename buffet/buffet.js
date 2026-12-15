@@ -21,27 +21,41 @@
   var CARAB = { "carabiner-s": { cw: 64, ch: 104, bar: 400 }, "carabiner-l": { cw: 104, ch: 170, bar: 560 } };
   // 写真のベース：画面(800x600)の中での置き場所と、チャームをつける位置
   var PHOTO = {
-    "bracelet":    { x: 30,  y: 150, w: 740 },                 // まっすぐ横のチェーン
-    "carabiner-s": { x: 80,  y: 190, w: 640 },                 // 横置き。右へ伸びるチェーン
-    "carabiner-l": { x: 80,  y: 190, w: 640 }
+    "bracelet":    { x: 40,  y: 80,  w: 720, src: "stage-bracelet" },   // ちょっと湾曲した画像
+    "carabiner-s": { x: 0, y: 24, h: 470, vertical: true },             // 一個前の画面と同じ画像を縦置き
+    "carabiner-l": { x: 0, y: 24, h: 470, vertical: true }
   };
   var photoImg = {};
-  function loadPhoto(id, cb) {
+  function loadPhoto(id) {
     if (photoImg[id]) return photoImg[id];
-    var im = new Image(); im.onload = function () { if (window.__photoLoaded) window.__photoLoaded(); };
-    im.src = "buffet/bases/" + id + ".webp"; photoImg[id] = im; return im;
+    var P = PHOTO[id], im = new Image();
+    im.onload = function () {
+      if (P.vertical) {   // 横向きの画像を90度回して、金具を上にする
+        var cv = document.createElement("canvas"); cv.width = im.naturalHeight; cv.height = im.naturalWidth;
+        var cx = cv.getContext("2d"); cx.translate(cv.width / 2, cv.height / 2); cx.rotate(Math.PI / 2); cx.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
+        photoImg[id] = cv;
+      }
+      if (window.__photoLoaded) window.__photoLoaded();
+    };
+    im.src = "buffet/bases/" + (P.src || id) + ".webp"; photoImg[id] = im; return im;
   }
   function photoRect(id) {
-    var P = PHOTO[id], im = photoImg[id], ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : { "bracelet": 13.2, "carabiner-s": 6.03, "carabiner-l": 5.48 }[id];
+    var P = PHOTO[id], im = photoImg[id], iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+    var ar = iw ? iw / ih : { "bracelet": 2.95, "carabiner-s": 1 / 6.03, "carabiner-l": 1 / 5.48 }[id];
     var w = P.w || P.h * ar, h = P.h || P.w / ar;
-    return { x: P.x - (P.w ? 0 : 0), y: P.y, w: w, h: h };
+    return { x: P.vertical ? 400 - w / 2 : P.x, y: P.y, w: w, h: h };
   }
   function geometry(id, n) {
     var slots = [], i, r = photoRect(id), t, x, y;
     for (i = 0; i < n; i++) {
       t = (i + .5) / n;
-      var u2 = (id === "bracelet" ? .2 : .36) + (.96 - (id === "bracelet" ? .2 : .36)) * t; x = r.x + r.w * u2; y = r.y + r.h * .5;
-      slots.push({ x: x, y: y + (i % 2 ? 56 : 0), by: y });
+      if (id === "bracelet") {               // 弓なり：端が高く、真ん中が低い
+        var u = .17 + (.96 - .17) * t; x = r.x + r.w * u; y = r.y + r.h * (.93 - 3.83 * Math.pow(u - .5, 2)) - 4;
+        slots.push({ x: x, y: y + (i % 2 ? 56 : 0), by: y, bx: x });
+      } else {                               // 縦に垂れるチェーン：左右交互につける
+        var v = .36 + (.96 - .36) * t, yy = r.y + r.h * v, cx = r.x + r.w / 2;
+        slots.push({ x: cx + (i % 2 ? 96 : -96), y: yy + 16, by: yy, bx: cx });
+      }
     }
     return slots;
   }
@@ -71,9 +85,9 @@
     var m = METAL[metal], slots = geometry(id, n), pts = [], i;
     if (!opts.preview && PHOTO[id]) {
       var im = loadPhoto(id), r = photoRect(id);
-      if (im.complete && im.naturalWidth) c.drawImage(im, r.x, r.y, r.w, r.h);
+      if (im.width && (im.complete !== false)) c.drawImage(im, r.x, r.y, r.w, r.h);
       slots.forEach(function (s, j) {
-        if (s.y !== s.by) { c.beginPath(); c.moveTo(s.x, s.by); c.lineTo(s.x, s.y); c.lineWidth = 2; c.strokeStyle = "#B9BCC2"; c.stroke(); }
+        if (s.y !== s.by || s.x !== s.bx) { c.beginPath(); c.moveTo(s.bx, s.by); c.lineTo(s.x, s.y); c.lineWidth = 2; c.strokeStyle = "#B9BCC2"; c.stroke(); }
         c.beginPath(); c.arc(s.x, s.y, 5, 0, 7);
         c.fillStyle = opts.hot === j ? "#1A1A1A" : "rgba(255,255,255,.95)"; c.fill();
         c.lineWidth = 2; c.strokeStyle = opts.hot === j ? "#1A1A1A" : "#9A9DA4"; c.stroke();
