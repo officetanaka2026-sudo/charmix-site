@@ -147,7 +147,7 @@
       var tall = id !== "bracelet", CW = tall ? 600 : 1200, CH = tall ? 800 : 520;
       var el = document.createElement("button");
       el.className = "bf-base " + (tall ? "is-tall" : "is-wide");
-      el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas>'; el.setAttribute("aria-label", b.name + " " + b.ja);
+      el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas>' + (tall ? '<p class="n">' + b.name + "</p>" : ""); el.setAttribute("aria-label", b.name + " " + b.ja);
       var cv = el.querySelector("canvas"), c = cv.getContext("2d");
       if (LAYOUT !== "c") { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH); }
       var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）
@@ -160,7 +160,7 @@
           c.drawImage(ph, (CW - w2) / 2, (CH - h2) / 2, w2, h2);
         }
       };
-      ph.src = "buffet/bases/" + b.id + ".webp";
+      ph.src = "buffet/bases/" + (PHOTO[b.id] && PHOTO[b.id].src || b.id) + ".webp";
       el.addEventListener("click", function () { selectBase(b.id); });
       row.appendChild(el);
     });
