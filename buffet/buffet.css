@@ -27,9 +27,15 @@
 .bf-lead { margin-top: 18px !important; }
 
 /* step 1 */
-.bf-bases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 960px; margin: 0 auto; }
+.bf-bases { max-width: 880px; margin: 0 auto; }
+.bf-group { margin: 0 0 56px; }
+.bf-gen { font-family: var(--en); font-size: 15px; letter-spacing: .3em; margin: 0; text-align: center; }
+.bf-gja { color: var(--muted); font-size: 11px; letter-spacing: .14em; margin: 4px 0 22px; text-align: center; }
+.bf-grow { display: grid; gap: 28px; margin: 0 auto; }
+.bf-group-keychain .bf-grow { grid-template-columns: repeat(2, 1fr); max-width: 600px; }
+.bf-group-bracelet .bf-grow { grid-template-columns: 1fr; max-width: 760px; }
 .bf-base { text-align: center; position: relative; }
-.bf-base canvas { width: 100%; aspect-ratio: 4 / 3; background: var(--soft); transition: background .3s; display: block; }
+.bf-base canvas { width: 100%; height: auto; background: var(--soft); transition: background .3s; display: block; }
 .bf-base:hover canvas { background: #ECEAE6; }
 .bf-base .n { font-family: var(--en); font-size: 13px; letter-spacing: .24em; margin: 16px 0 0; }
 .bf-base .j { color: var(--muted); font-size: 10px; letter-spacing: .12em; margin: 0; line-height: 1.8; }
@@ -103,7 +109,7 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-fly { position: fixed; z-index: 50; pointer-events: none; object-fit: contain; }
 
 @media (max-width: 900px) {
-  .bf-bases { grid-template-columns: 1fr; max-width: 360px; }
+  .bf-group-keychain .bf-grow { gap: 14px; }
   .bf-en { font-size: 22px; }
 }
 @media (max-width: 760px) {
@@ -126,3 +132,4 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-charm:hover .bf-flip { opacity: 1; }
 #step3 .bf-lead { margin-bottom: 24px !important; }
 .bf-row[hidden] { display: none; }
+.bf-group-bracelet .bf-base .n, .bf-group-bracelet .bf-base .j { display: none; }

@@ -122,22 +122,37 @@
   // ===== STEP 1: choose base =====
   Object.keys(PHOTO).forEach(function (k) { loadPhoto(k); });
   var basesEl = $("#bases");
-  CFG.bases.forEach(function (b) {
-    var el = document.createElement("button");
-    el.className = "bf-base";
-    el.innerHTML = '<canvas width="400" height="300"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
-    var cv = el.querySelector("canvas"), c = cv.getContext("2d");
-    cv.width = 800; cv.height = 600;
-    function paintDrawn() { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, 800, 600); c.save(); c.scale(1, 1); drawBase(c, b.id, b.capacity, "gold", { preview: true }); c.restore(); }
-    paintDrawn();
-    var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）
-      c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, 800, 600);
-      var k = Math.min(680 / ph.width, 480 / ph.height); if (b.id === "bracelet") k = Math.min(k, 680 / ph.width);
-      var w = ph.width * k, h = ph.height * k; c.drawImage(ph, (800 - w) / 2, (600 - h) / 2, w, h);
-    };
-    ph.src = "buffet/bases/" + b.id + ".webp";
-    el.addEventListener("click", function () { selectBase(b.id); });
-    basesEl.appendChild(el);
+  var GROUPS = [
+    { key: "keychain", en: "KEYCHAIN", ja: "キーチェーン", ids: ["carabiner-s", "carabiner-l"] },
+    { key: "bracelet", en: "BRACELET", ja: "ブレスレット", ids: ["bracelet"] }
+  ];
+  GROUPS.forEach(function (g) {
+    var sec = document.createElement("div"); sec.className = "bf-group bf-group-" + g.key;
+    sec.innerHTML = '<p class="bf-gen">' + g.en + '</p><p class="bf-gja">' + g.ja + '</p><div class="bf-grow"></div>';
+    var row = sec.querySelector(".bf-grow");
+    g.ids.forEach(function (id) {
+      var b = CFG.bases.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+      var tall = id !== "bracelet", CW = tall ? 600 : 1200, CH = tall ? 800 : 520;
+      var el = document.createElement("button");
+      el.className = "bf-base " + (tall ? "is-tall" : "is-wide");
+      el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas><p class="n">' + b.name + '</p><p class="j">' + b.ja + "</p>";
+      var cv = el.querySelector("canvas"), c = cv.getContext("2d");
+      c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH);
+      var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）
+        c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH);
+        if (tall) {   // カラビナは縦置き（金具を上に）
+          var k = Math.min((CH - 90) / ph.width, (CW - 120) / ph.height), w = ph.width * k, h = ph.height * k;
+          c.save(); c.translate(CW / 2, CH / 2); c.rotate(Math.PI / 2); c.drawImage(ph, -w / 2, -h / 2, w, h); c.restore();
+        } else {
+          var k2 = Math.min((CW - 120) / ph.width, (CH - 60) / ph.height), w2 = ph.width * k2, h2 = ph.height * k2;
+          c.drawImage(ph, (CW - w2) / 2, (CH - h2) / 2, w2, h2);
+        }
+      };
+      ph.src = "buffet/bases/" + b.id + ".webp";
+      el.addEventListener("click", function () { selectBase(b.id); });
+      row.appendChild(el);
+    });
+    basesEl.appendChild(sec);
   });
   function selectBase(id) {
     var changed = state.base !== id;
