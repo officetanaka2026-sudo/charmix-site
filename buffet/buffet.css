@@ -255,9 +255,7 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 }
 
 .bf-find-row { display: flex; align-items: center; gap: 10px; }
-.bf-pcnote { display: none; margin: 0; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
-@media (hover: hover) and (pointer: fine) and (min-width: 761px) { .bf-pcnote { display: block; } }
-@media (max-width: 760px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) { @media (max-width: 760px) {
   #step3 .bf-h { text-align: left; padding: 0 14px; }
   #step3 .bf-toolbar { padding: 0 14px; }
   #step3 .bf-status { padding: 0 14px; text-align: left; }

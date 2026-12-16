@@ -797,7 +797,8 @@
     $("#sTrayRow").hidden = n - onChain === 0;
     var cartTotal = cart.reduce(function (a, x) { return a + setPrice(x); }, 0);
     $("#sCartRow").hidden = !cart.length; $("#sCartN").textContent = "カートの商品 × " + cart.length; $("#sCart").textContent = yen(cartTotal);
-    $("#sTotal").textContent = yen(def.price + ch + cartTotal);
+    $("#sShip").textContent = yen(CFG.shipping || 0);
+    $("#sTotal").textContent = yen(def.price + ch + cartTotal + (CFG.shipping || 0));
     $("#status").textContent = n ? "" : "チャームを選んでください。";
   }
   function orderLayout() {
@@ -890,7 +891,7 @@
     var total = cart.reduce(function (a, x) { return a + setPrice(x); }, 0);
     box.innerHTML = '<p class="bf-en small">CART</p>' + cart.map(function (x, i) {
       return '<div class="bf-cart-row">' + (x.img ? '<img src="' + x.img + '" alt="">' : "") + '<div class="bf-cart-t"><b>' + (i + 1) + ". " + baseDef(x.base).name + "</b><span>" + setLines(x) + '</span></div><span class="bf-cart-p">' + yen(setPrice(x)) + '</span><button class="bf-cart-x" data-i="' + i + '" aria-label="取り消す">×</button></div>';
-    }).join("") + '<div class="bf-price total"><span>TOTAL<small>（税込）</small></span><span>' + yen(total) + '</span></div><button class="bf-btn wide" id="orderCart">カートの内容で注文する</button><p class="bf-note" id="cartNote"></p>';
+    }).join("") + '<div class="bf-price"><span><em>送料（全国一律）</em></span><span>' + yen(CFG.shipping || 0) + '</span></div><div class="bf-price total"><span>TOTAL<small>（税込）</small></span><span>' + yen(total + (CFG.shipping || 0)) + '</span></div><button class="bf-btn wide" id="orderCart">カートの内容で注文する</button><p class="bf-note" id="cartNote"></p>';
     box.querySelectorAll(".bf-cart-x").forEach(function (b) { b.addEventListener("click", function () { cart.splice(+b.dataset.i, 1); saveCart(); }); });
     $("#orderCart").addEventListener("click", function () { var b = this; askCustomer(function (c) { placeOrder(cart, b, $("#cartNote"), c); }); });
   }
@@ -898,7 +899,7 @@
     var body = "チャームビュッフェ（オンライン）の注文について相談したいです。\n\n" + sets.map(function (x, i) {
       var d = baseDef(x.base);
       return "【" + (i + 1) + "本目】ベース：" + d.ja + "\n" + x.charms.map(function (l, j) { return "  " + (j + 1) + ". " + charmById[l.id].name + "（" + (l.slot === null ? "トレイ＝単体" : "ベースの位置 " + (l.slot + 1)) + "・" + (l.face === "back" ? "裏" : "表") + "）"; }).join("\n") + "\n  小計：" + yen(setPrice(x));
-    }).join("\n\n") + "\n\n合計：" + yen(sets.reduce(function (a, x) { return a + setPrice(x); }, 0)) + "（税込）\n";
+    }).join("\n\n") + "\n\n送料：" + yen(CFG.shipping || 0) + "\n合計：" + yen(sets.reduce(function (a, x) { return a + setPrice(x); }, 0) + (CFG.shipping || 0)) + "（税込・送料込み）\n";
     var to = (window.CHARMIX_INFO && CHARMIX_INFO.contact) || CFG.contact;
     return to + (to.indexOf("?") > -1 ? "&" : "?") + "subject=" + encodeURIComponent("オンラインチャームビュッフェのご相談") + "&body=" + encodeURIComponent(body);
   }
