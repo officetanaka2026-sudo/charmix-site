@@ -261,3 +261,6 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
   #step3 .bf-status { padding: 0 14px; text-align: left; }
   #step3 .bf-tray-note { text-align: left; padding: 0 14px; }
 }
+
+.bf-omakase { height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255,255,255,.9); box-shadow: 0 1px 4px rgba(0,0,0,.15); font: 400 12px var(--ja); letter-spacing: .14em; cursor: pointer; color: #333; }
+.bf-omakase:active { transform: scale(.96); }

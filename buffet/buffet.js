@@ -559,6 +559,15 @@
     if (!n) { var d = document.createElement("p"); d.className = "bf-empty"; d.textContent = "見つかりませんでした。条件を変えてみてください。"; shelf.appendChild(d); }
   }
   $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
+  // おまかせ：まだ選んでいないチャームから、ベースにつけられる数になるまでランダムに選ぶ
+  $("#omakase").addEventListener("click", function () {
+    var cap = baseDef(state.base).capacity, need = cap - state.picked.length; if (need <= 0) { flash($("#dock")); return; }
+    var pool = CHARMS.filter(function (c) { return state.picked.indexOf(c.id) < 0 && !soldOut(c.id); });
+    for (var i = pool.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[r]; pool[r] = t; }
+    pool.slice(0, need).forEach(function (c, i) {
+      setTimeout(function () { var b = shelf.querySelector('.bf-charm[data-id="' + c.id + '"]'); pickedAdd(c.id, null, b && b.querySelector("img")); }, i * 140);
+    });
+  });
   $("#fOpen").addEventListener("click", function () { var f = $("#filter"); f.classList.toggle("is-closed"); var o = !f.classList.contains("is-closed"); this.setAttribute("aria-expanded", o); if (o) $("#q").focus(); });
   // --- 在庫（売り切れ表示）。在庫管理が設定されていない間は、何も変わりません ---
   var STOCK = null;
@@ -951,13 +960,29 @@
   });
 
   // ===== steps =====
+  // 最初のエフェクト：チャームが上から降ってきて、棚に整列する（ベース選択から入った時の1回だけ）
+  function dropIn() {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var k = 0;
+    shelf.querySelectorAll(".bf-charm").forEach(function (b, i) {
+      if (b.classList.contains("is-hidden")) return;
+      var dir = (i % 2 ? 1 : -1), rot = dir * (18 + (i * 37) % 40), dx = ((i * 53) % 61) - 30;
+      b.animate([
+        { transform: "translate(" + dx + "px," + (-Math.round(innerHeight * .55)) + "px) rotate(" + rot + "deg) scale(.7)", opacity: 0 },
+        { opacity: 1, offset: .3 },
+        { transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 }
+      ], { duration: 760, delay: Math.min(k++, 40) * 24, easing: "cubic-bezier(.2,.9,.3,1.18)", fill: "backwards" });
+    });
+  }
   function go(n) {
+    var prev = state.step;
     state.step = n;
     [1, 3].forEach(function (i) { $("#step" + i).hidden = i !== n; });
     $("#step2").hidden = n !== 2;
     document.querySelectorAll("#steps li").forEach(function (li) { var i = +li.dataset.step; li.classList.toggle("is-current", i === n); li.classList.toggle("is-done", i < n); });
     document.body.classList.toggle("bf-lock", n === 2);
     if (n === 1) E.stop && E.stop();
+    if (n === 2 && prev === 1) requestAnimationFrame(dropIn);
     if (n === 2) {
       threeP.then(function () { if (!E.ready) initEngine(); if (!E.slotOwner.length) E.setBase(); setDockOpen(dockOpen); placeDock(); });
     }
