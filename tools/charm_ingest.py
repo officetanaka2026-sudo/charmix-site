@@ -4,6 +4,7 @@
 
   python3 tools/charm_ingest.py prep  --src DIR        # HEIC→PNG、背景切り抜き(rembg)、メジャーから px/mm を測定（キャッシュあり）
   python3 tools/charm_ingest.py items --photo 5632     # 1枚の写真にあるチャーム候補の位置(cx,cy)を一覧
+  python3 tools/charm_ingest.py report --src DIR       # 今回載せなかった写真・物体を画像つきで一覧（毎回これを報告）
   python3 tools/charm_ingest.py build                  # tools/charm_manifest.json → buffet/charms.js, charms/, views/
 
 要 pip: pillow pillow-heif numpy opencv-python-headless rembg onnxruntime
@@ -149,6 +150,39 @@ def build_charm(e):
     return cs, out, base
 
 
+def colorful(a, m):
+    """物体部分の彩度の平均（0〜255）。カラフルな面ほど大きい。"""
+    hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV); mk = m > 0
+    return float(hsv[..., 1][mk].mean()) if mk.any() else 0.0
+
+
+def report(src):
+    """今回渡された写真のうち、載せていないものを画像つきで出す（毎回の報告用）。"""
+    man = json.load(open(MANIFEST, encoding="utf-8")); used = {}
+    for e in man["charms"]:
+        for v in e["views"]: used.setdefault(v["photo"], []).append(v.get("at"))
+    tiles = []
+    for f in sorted(glob.glob(f"{src}/IMG_*.HEIC") + glob.glob(f"{src}/IMG_*.heic")):
+        n = int(re.search(r"IMG_(\d+)", f).group(1))
+        if n not in used:
+            if os.path.exists(f"{PX}/IMG_{n}.png"): tiles.append((f"IMG_{n} 写真ごと未使用", Image.open(f"{PX}/IMG_{n}.png").convert("RGB")))
+    for n, ats in used.items():
+        if not any(ats) or not os.path.exists(f"{RB}/{n}.png"): continue
+        P = Image.open(f"{PX}/IMG_{n}.png").convert("RGB")
+        for o in objects(n, 31):
+            if all(a is None or (o["cx"] - a[0]) ** 2 + (o["cy"] - a[1]) ** 2 > 140 ** 2 for a in ats):
+                ys, xs = np.nonzero(o["mask"]); pad = 30
+                tiles.append((f"IMG_{n} ({round(o['cx'])},{round(o['cy'])}) 物体が未使用", P.crop((max(0, xs.min() - pad), max(0, ys.min() - pad), xs.max() + pad, ys.max() + pad))))
+    for t, _ in tiles: print("未掲載:", t)
+    if not tiles: print("未掲載なし"); return
+    from PIL import ImageDraw, ImageFont
+    FONT = ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 18) if os.path.exists("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc") else None
+    W = 360; cols = min(4, len(tiles)); rows = (len(tiles) + cols - 1) // cols; sheet = Image.new("RGB", (cols * W, rows * (W + 30)), "white"); d = ImageDraw.Draw(sheet)
+    for i, (t, im) in enumerate(tiles):
+        im.thumbnail((W - 10, W - 10)); x, y = (i % cols) * W, (i // cols) * (W + 30); sheet.paste(im, (x + 5, y + 30)); d.text((x + 5, y + 6), t, fill="black", font=FONT)
+    out = os.environ.get("REPORT_OUT", "/mnt/project-files/charmix/photo_build/unlisted.jpg"); os.makedirs(os.path.dirname(out), exist_ok=True); sheet.save(out, quality=85); print("画像:", out)
+
+
 def save_webp(arr, path, maxside, q=92):
     im = Image.fromarray(arr); s = min(1.0, maxside / max(im.size))
     if s < 1: im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
@@ -171,9 +205,13 @@ def build_all(only=None):
         cs, out, base = build_charm(e); cid = e["id"]
         for k, c in enumerate(cs): save_webp(c, f"{ROOT}/buffet/charms/views/{cid}-{k + 1}.webp", 1100)
         fi = 0; bi = e.get("back", len(out) - 1)
+        # 一覧（トップページ）で最初に見せる面は、よりカラフル（彩度が高い）な方。manifest の "main": 0|1 で固定も可
+        sa = lambda i: colorful(out[i][0], out[i][1])
+        main = e.get("main", "auto")
+        main_i, other_i = (fi, bi) if main == 0 or (main == "auto" and sa(fi) >= sa(bi) * 0.9) else (bi, fi)
         def tight(i):
             a, m, b = out[i]; return a[b[2]:b[3], b[0]:b[1]]
-        save_webp(tight(fi), f"{ROOT}/buffet/charms/{cid}.webp", 420, 90); save_webp(tight(bi), f"{ROOT}/buffet/charms/{cid}-b.webp", 420, 90)
+        save_webp(tight(main_i), f"{ROOT}/buffet/charms/{cid}.webp", 420, 90); save_webp(tight(other_i), f"{ROOT}/buffet/charms/{cid}-b.webp", 420, 90)
         b0 = out[fi][2]; fm = dict(w=round((b0[1] - b0[0]) / base, 1), h=round((b0[3] - b0[2]) / base, 1))
         m0 = out[fi][1]; ww = cv2.GaussianBlur(m0.sum(1).astype(np.float32)[:, None], (0, 0), 3)[:, 0]; idx = np.nonzero(ww >= 0.5 * ww.max())[0]
         hb = round((idx.max() - idx.min() + 1) / base, 1)
@@ -192,7 +230,7 @@ def build_all(only=None):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["prep", "items", "build"]); ap.add_argument("--src", default="/mnt/user-data/uploads/Downloads")
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["prep", "items", "build", "report"]); ap.add_argument("--src", default="/mnt/user-data/uploads/Downloads")
     ap.add_argument("--photo", type=int); ap.add_argument("--only", nargs="*"); ap.add_argument("--photos", nargs="*", type=int)
     A = ap.parse_args()
     if A.cmd == "prep":
@@ -200,4 +238,5 @@ if __name__ == "__main__":
         for n in ph: to_png(n, A.src); cutout(n); print(n, "px/mm", pxmm(n), flush=True)
     elif A.cmd == "items":
         for k, o in enumerate(objects(A.photo)): print(k, "cx,cy=", round(o["cx"]), round(o["cy"]), "area", o["area"])
+    elif A.cmd == "report": report(A.src)
     else: build_all(A.only)
