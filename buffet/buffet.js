@@ -508,7 +508,7 @@
       var rot = (hs % 9) - 4, dx = (hs % 9) - 4, dy = ((hs >> 3) % 9) - 4;
       var sz = c.fmm ? "width:calc(var(--k) * " + c.fmm.w + ");height:calc(var(--k) * " + c.fmm.h + ");max-width:none;max-height:none;" : "";
       b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + 'deg)">';
-      var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "3Dで見る"; fb.textContent = "3D";
+      var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "写真で見る"; fb.textContent = "見る";
       fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       fb.addEventListener("click", function (e) { e.stopPropagation(); openViewer(c.id); });
       b.appendChild(fb);
@@ -696,7 +696,7 @@
     var box = $("#vDims");
     if (!c.mm) { box.hidden = true; box.innerHTML = ""; return; }
     var f = function (v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); };
-    box.innerHTML = '<span>高さ ' + f(c.mm.h) + 'mm</span><span>横幅 ' + f(c.mm.w) + 'mm</span><span>奥行き ' + f(c.mm.d) + 'mm</span>';
+    box.innerHTML = '<span>高さ ' + f(c.mm.h) + 'mm</span><span>横幅 ' + f(c.mm.w) + 'mm</span>' + (c.mm.d ? '<span>奥行き ' + f(c.mm.d) + 'mm</span>' : '');
     box.hidden = false;
   }
   function openViewer(id) {
