@@ -358,6 +358,7 @@
     opts = opts || {};
     var where = null;
     if (opts.at) { var p = toLogical(opts.at.x, opts.at.y); where = dropTarget(p, p.x, p.y, null, true); }
+    if (!where && opts.toChain) { var fc = freeOrder(E.slotOwner, true); if (fc.length) where = { t: "slot", i: fc[0] }; }
     if (!where) { var fw = freeOrder(E.trayOwner, false); if (fw.length) where = { t: "well", i: fw[0] }; else { var fs = freeOrder(E.slotOwner, true); if (fs.length) where = { t: "slot", i: fs[0] }; } }
     if (!where) return false;
     var d = charmDims(id), grp = new THREE.Group(), inner = buildCharm(id);
@@ -488,10 +489,10 @@
     var i = state.picked.indexOf(id); if (i > -1) state.picked.splice(i, 1);
     E.removeId(id); syncShelf(); renderCount(); if (state.step === 3) { updateSummary(); renderTrayX(); }
   }
-  function pickedAdd(id, at, fromImg) {
+  function pickedAdd(id, at, fromImg, toChain) {
     if (state.picked.indexOf(id) > -1) return false;
     if (soldOut(id)) return false;
-    if (!E.ready || !E.add(id, { at: at })) { flash($("#dock")); return false; }
+    if (!E.ready || !E.add(id, { at: at, toChain: toChain })) { flash($("#dock")); return false; }
     state.picked.push(id); syncShelf(); renderCount();
     if (fromImg) fly(fromImg);
     return true;
@@ -559,13 +560,17 @@
     if (!n) { var d = document.createElement("p"); d.className = "bf-empty"; d.textContent = "見つかりませんでした。条件を変えてみてください。"; shelf.appendChild(d); }
   }
   $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
-  // おまかせ：まだ選んでいないチャームから、ベースにつけられる数になるまでランダムに選ぶ
+  // おまかせ：押すたびに入れ替え。ベースのチェーンに、ランダムに4〜8個（トレイには置かない）
+  var omaTimers = [];
   $("#omakase").addEventListener("click", function () {
-    var cap = baseDef(state.base).capacity, need = cap - state.picked.length; if (need <= 0) { flash($("#dock")); return; }
-    var pool = CHARMS.filter(function (c) { return state.picked.indexOf(c.id) < 0 && !soldOut(c.id); });
+    omaTimers.forEach(clearTimeout); omaTimers = [];
+    var cap = baseDef(state.base).capacity;
+    state.picked.slice().forEach(function (id) { pickedRemove(id); });
+    var n = Math.min(cap, 4 + Math.floor(Math.random() * (cap - 3)));
+    var pool = CHARMS.filter(function (c) { return !soldOut(c.id); });
     for (var i = pool.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[r]; pool[r] = t; }
-    pool.slice(0, need).forEach(function (c, i) {
-      setTimeout(function () { var b = shelf.querySelector('.bf-charm[data-id="' + c.id + '"]'); pickedAdd(c.id, null, b && b.querySelector("img")); }, i * 140);
+    pool.slice(0, n).forEach(function (c, i) {
+      omaTimers.push(setTimeout(function () { var b = shelf.querySelector('.bf-charm[data-id="' + c.id + '"]'); pickedAdd(c.id, null, b && b.querySelector("img"), true); }, 120 + i * 110));
     });
   });
   $("#fOpen").addEventListener("click", function () { var f = $("#filter"); f.classList.toggle("is-closed"); var o = !f.classList.contains("is-closed"); this.setAttribute("aria-expanded", o); if (o) $("#q").focus(); });
