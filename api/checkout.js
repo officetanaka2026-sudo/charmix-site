@@ -14,6 +14,7 @@ const BASES = {
   "carabiner-l": { name: "キーチェーン カラビナ（大）", price: 1100, capacity: 8 },
 };
 const CHARM_PRICE = 1100;
+const SHIPPING = 600;   // 送料：全国一律・1回の注文につき（buffet/config.js の shipping と同じ値に）
 
 const { newOrderRef, decodeImage, saveOrder, sendMail, orderHtml } = require("./_order");
 const stock = require("./_stock");
@@ -61,6 +62,8 @@ module.exports = async (req, res) => {
     recSets.push({ base: set.base, baseName: base.name, metal, subtotal, charms: charms.map((c, i) => ({ id: ids[i], slot: Number.isInteger(c.slot) ? c.slot : null, face: c.face === "back" ? "back" : "front" })) });
     images.push(decodeImage(set.img));
   }
+  items.push({ name: "送料（全国一律）", quantity: "1", base_price_money: { amount: SHIPPING, currency: "JPY" } });
+  total += SHIPPING;
   // 在庫の取り置き（同じチャームが複数のセットに入っていないか、残りがあるか）。支払いが完了しなければ30分で戻る。
   const want = {};
   recSets.forEach((st) => st.charms.forEach((c) => { want[c.id] = (want[c.id] || 0) + 1; }));
