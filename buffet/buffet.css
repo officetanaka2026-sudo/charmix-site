@@ -235,3 +235,21 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-filter.is-closed .bf-filter-row, .bf-filter.is-closed .bf-filter-groups { display: none; }
 .bf-filter:not(.is-closed) .bf-find { margin-bottom: 6px; }
 .bf-flip { min-width: 28px; height: 28px; padding: 0; opacity: .85; }
+
+#vAdd { display: block; margin: 12px auto 0; min-width: 200px; }
+#vAdd[hidden] { display: none; }
+.bf-charm { cursor: pointer; }
+
+/* スマホ：トレイを開くと全画面。チャームとベースをなるべく大きく */
+@media (max-width: 760px) {
+  .bf-dock:not(.is-closed) { left: 0 !important; top: 0 !important; width: 100vw !important; height: 100dvh; border-radius: 0; border: 0; display: flex; flex-direction: column; z-index: 80; }
+  .bf-dock:not(.is-closed) .bf-dock-head { cursor: default; padding-top: max(10px, env(safe-area-inset-top)); }
+  .bf-dock:not(.is-closed) .bf-dock-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0; background: var(--soft); }
+  .bf-dock:not(.is-closed) .bf-dock-stage { border-radius: 0; min-height: 0; background: transparent; }
+  .bf-dock-hint { display: none; }
+  /* MAKE：余白をなくして大きく */
+  #step3 .bf-lead, #step3 .bf-en { display: none; }
+  #step3 .bf-h { margin: 6px 0 8px; font-size: 16px; }
+  #step3 .bf-stage { max-width: none; width: 100vw; margin-left: calc(50% - 50vw); }
+  #step3 .bf-tray-note { margin-top: 6px; }
+}

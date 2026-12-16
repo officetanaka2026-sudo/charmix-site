@@ -513,10 +513,6 @@
       } else {
         b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + 'deg)">';
       }
-      var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "くわしく"; fb.setAttribute("aria-label", "くわしく見る"); fb.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
-      fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      fb.addEventListener("click", function (e) { e.stopPropagation(); openViewer(c.id); });
-      b.appendChild(fb);
       b.addEventListener("pointerdown", function (e) { startDrag(e, c.id, b.querySelector("img")); });
       shelf.appendChild(b);
     });
@@ -623,8 +619,7 @@
     if (d.ghost) d.ghost.remove(); if (E.ready) E.clearHot();
     if (cancel) return;
     if (d.moved) { if (overDockStage(e.clientX, e.clientY)) pickedAdd(d.id, dockOpen ? { x: e.clientX, y: e.clientY } : null); }
-    else if (state.picked.indexOf(d.id) > -1) pickedRemove(d.id);     // タップ：つけ外し
-    else pickedAdd(d.id, null, d.img);
+    else openViewer(d.id);     // タップ：詳細を開く（追加は詳細の「追加」ボタン、またはドラッグ）
   }
   document.addEventListener("pointerup", function (e) { endDrag(e, false); });
   document.addEventListener("pointercancel", function (e) { endDrag(e, true); });
@@ -706,8 +701,19 @@
     box.innerHTML = '<span>高さ ' + f(hh) + 'mm</span><span>横幅 ' + f(ww) + 'mm</span>' + (c.mm.d ? '<span>奥行き ' + f(c.mm.d) + 'mm</span>' : '');
     box.hidden = false;
   }
+  function syncVAdd() {
+    var id = SP.id || V.id, b = $("#vAdd"); if (!id) return;
+    var on = state.picked.indexOf(id) > -1, so = soldOut(id);
+    b.textContent = so ? "売り切れ" : on ? "トレイからはずす" : "トレイに追加"; b.disabled = so; b.classList.toggle("ghost", on); b.hidden = state.step === 3;
+  }
+  $("#vAdd").addEventListener("click", function () {
+    var id = SP.id || V.id; if (!id) return;
+    if (state.picked.indexOf(id) > -1) pickedRemove(id); else pickedAdd(id, null, null);
+    syncVAdd(); closeViewer();
+  });
   function openViewer(id) {
     if (!THREE) return;
+    SP.id = id; V.id = id; syncVAdd();
     SP.open = false; $("#vSpin").hidden = true; $("#vPhotos").hidden = true; $("#viewerCv").style.display = "";
     document.querySelectorAll("[data-vface]").forEach(function (b) { b.style.display = ""; });
     if (charmById[id].views) { openPhotos(id); return; }
