@@ -225,3 +225,6 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 .bf-charm.is-soldout { pointer-events: none; }
 .bf-charm.is-soldout img { opacity: .28; filter: grayscale(1); }
 .bf-charm.is-soldout::after { content: "SOLD OUT"; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-family: var(--en); font-size: 9px; letter-spacing: .2em; color: #777; }
+
+.bf-charm .bf-rotbox { display: block; position: relative; }
+.bf-charm .bf-rotbox > img { position: absolute; left: 50%; top: 50%; width: auto; height: auto; max-width: none; max-height: none; }

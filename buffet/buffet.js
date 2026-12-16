@@ -507,7 +507,12 @@
       b.className = "bf-charm"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
       var rot = (hs % 9) - 4, dx = (hs % 9) - 4, dy = ((hs >> 3) % 9) - 4;
       var sz = c.fmm ? "width:calc(var(--k) * " + c.fmm.w + ");height:calc(var(--k) * " + c.fmm.h + ");max-width:none;max-height:none;" : "";
-      b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + 'deg)">';
+      if (c.sr && c.fmm) {
+        // 横文字のチャーム：一覧では文字が読める向きに回して表示（トレイ・ベース上は丸カンが上のまま）
+        b.innerHTML = '<span class="bf-rotbox" style="width:calc(var(--k) * ' + c.fmm.h + ');height:calc(var(--k) * ' + c.fmm.w + ');transform:translate(' + dx + "px," + dy + 'px)"><img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(-50%,-50%) rotate(' + (c.sr + rot) + 'deg)"></span>';
+      } else {
+        b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + 'deg)">';
+      }
       var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "写真で見る"; fb.textContent = "見る";
       fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       fb.addEventListener("click", function (e) { e.stopPropagation(); openViewer(c.id); });
@@ -668,8 +673,9 @@
     function draw() {
       var im = SP.imgs[SP.i], W2 = cv.width; cx.clearRect(0, 0, W2, W2);
       if (im && im.complete && im.naturalWidth) {
-        var sc = Math.min(W2 * .9 / im.naturalWidth, W2 * .9 / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
-        cx.imageSmoothingQuality = "high"; cx.drawImage(im, (W2 - w) / 2, (W2 - h) / 2, w, h);
+        var sr = c.sr || 0, sw = sr % 180 ? im.naturalHeight : im.naturalWidth, sh2 = sr % 180 ? im.naturalWidth : im.naturalHeight;
+        var sc = Math.min(W2 * .9 / sw, W2 * .9 / sh2), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+        cx.imageSmoothingQuality = "high"; cx.save(); cx.translate(W2 / 2, W2 / 2); cx.rotate(sr * Math.PI / 180); cx.drawImage(im, -w / 2, -h / 2, w, h); cx.restore();
       }
     }
     SP.draw = draw;
@@ -686,7 +692,7 @@
       cv.addEventListener("pointercancel", function () { x0 = null; });
     }
     var strip = $("#vPhotos");
-    strip.innerHTML = c.views.map(function (v, i) { return '<button type="button"' + (i === 0 ? ' class="is-active"' : '') + ' data-pv="' + i + '"><img alt="" src="' + v.img + '"><span>' + v.label + '</span></button>'; }).join("");
+    strip.innerHTML = c.views.map(function (v, i) { return '<button type="button"' + (i === 0 ? ' class="is-active"' : '') + ' data-pv="' + i + '"><img alt="" src="' + v.img + '"' + (c.sr ? ' style="transform:rotate(' + c.sr + 'deg)"' : '') + '><span>' + v.label + '</span></button>'; }).join("");
     strip.hidden = c.views.length < 2;
     strip.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { SP.go(+b.dataset.pv); }); });
     showDims(c, null); draw();
@@ -696,7 +702,8 @@
     var box = $("#vDims");
     if (!c.mm) { box.hidden = true; box.innerHTML = ""; return; }
     var f = function (v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ""); };
-    box.innerHTML = '<span>高さ ' + f(c.mm.h) + 'mm</span><span>横幅 ' + f(c.mm.w) + 'mm</span>' + (c.mm.d ? '<span>奥行き ' + f(c.mm.d) + 'mm</span>' : '');
+    var hh = c.sr ? c.mm.w : c.mm.h, ww = c.sr ? c.mm.h : c.mm.w;   // 横向き表示のときは、見えている向きの高さ・横幅
+    box.innerHTML = '<span>高さ ' + f(hh) + 'mm</span><span>横幅 ' + f(ww) + 'mm</span>' + (c.mm.d ? '<span>奥行き ' + f(c.mm.d) + 'mm</span>' : '');
     box.hidden = false;
   }
   function openViewer(id) {
