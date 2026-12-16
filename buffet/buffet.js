@@ -529,7 +529,7 @@
   function sizeClass(c) { if (!c.mm) return ""; var m = Math.max(c.mm.w, c.mm.h); return m < 28 ? "ちいさい" : m < 45 ? "ふつう" : "おおきい"; }
   function tagsOf(c, k) { return k === "size" ? [sizeClass(c)].filter(Boolean) : ((c.tags && c.tags[k]) || []); }
   function buildFilter() {
-    var box = $("#fGroups"); box.innerHTML = "";
+    var box = $("#fGroups"); if (!box) return; box.innerHTML = "";
     FGROUPS.forEach(function (g) {
       var seen = {}, list = [];
       CHARMS.forEach(function (c) { tagsOf(c, g[0]).forEach(function (t) { if (!seen[t]) { seen[t] = 1; list.push(t); } }); });
@@ -563,7 +563,6 @@
   }
   $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
   $("#fOpen").addEventListener("click", function () { var f = $("#filter"); f.classList.toggle("is-closed"); var o = !f.classList.contains("is-closed"); this.setAttribute("aria-expanded", o); if (o) $("#q").focus(); });
-  $("#fToggle").addEventListener("click", function () { var g = $("#fGroups"); g.hidden = !g.hidden; this.setAttribute("aria-expanded", !g.hidden); this.classList.toggle("is-active", !g.hidden); });
   // --- 在庫（売り切れ表示）。在庫管理が設定されていない間は、何も変わりません ---
   var STOCK = null;
   function soldOut(id) { return !!(STOCK && STOCK[id] !== undefined && STOCK[id] <= 0); }
