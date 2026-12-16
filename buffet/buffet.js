@@ -513,7 +513,7 @@
       } else {
         b.innerHTML = '<img src="' + srcOf(c.id) + '" alt="' + c.name + '" draggable="false" style="' + sz + 'transform:translate(' + dx + "px," + dy + "px) rotate(" + rot + 'deg)">';
       }
-      var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "写真で見る"; fb.textContent = "見る";
+      var fb = document.createElement("span"); fb.className = "bf-flip"; fb.title = "くわしく"; fb.setAttribute("aria-label", "くわしく見る"); fb.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
       fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       fb.addEventListener("click", function (e) { e.stopPropagation(); openViewer(c.id); });
       b.appendChild(fb);
@@ -562,6 +562,7 @@
     if (!n) { var d = document.createElement("p"); d.className = "bf-empty"; d.textContent = "見つかりませんでした。条件を変えてみてください。"; shelf.appendChild(d); }
   }
   $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
+  $("#fOpen").addEventListener("click", function () { var f = $("#filter"); f.classList.toggle("is-closed"); var o = !f.classList.contains("is-closed"); this.setAttribute("aria-expanded", o); if (o) $("#q").focus(); });
   $("#fToggle").addEventListener("click", function () { var g = $("#fGroups"); g.hidden = !g.hidden; this.setAttribute("aria-expanded", !g.hidden); this.classList.toggle("is-active", !g.hidden); });
   // --- 在庫（売り切れ表示）。在庫管理が設定されていない間は、何も変わりません ---
   var STOCK = null;

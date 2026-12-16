@@ -86,7 +86,8 @@
       <div class="bf-bar-t"><b>CHOOSE CHARMS</b><small>チャームを選ぶ</small></div>
       <span class="bf-bar-n" id="plateBase"></span>
     </div>
-    <div class="bf-filter" id="filter">
+    <div class="bf-filter is-closed" id="filter">
+      <button class="bf-find" id="fOpen" type="button" aria-label="さがす" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <div class="bf-filter-row">
         <input class="bf-search" id="q" type="search" placeholder="さがす（例：花、赤、メダル、レトロ）" autocomplete="off">
         <button class="bf-chip" id="fToggle" type="button" aria-expanded="false">絞り込み</button>
@@ -113,7 +114,7 @@
       <canvas class="bf-viewer-spin" id="vSpin" hidden></canvas>
       <div class="bf-viewer-photos" id="vPhotos" hidden></div>
       <div class="bf-viewer-dims" id="vDims" hidden></div>
-      <div class="bf-viewer-bar"><span class="bf-viewer-note">タップかスワイプで、ほかの面が見られます</span></div>
+      
     </div>
   </div>
 

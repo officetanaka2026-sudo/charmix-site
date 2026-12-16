@@ -228,3 +228,10 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
 
 .bf-charm .bf-rotbox { display: block; position: relative; }
 .bf-charm .bf-rotbox > img { position: absolute; left: 50%; top: 50%; width: auto; height: auto; max-width: none; max-height: none; }
+
+/* 検索は最初は小さな虫眼鏡だけ。押すと開く */
+.bf-find { width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); box-shadow: 0 1px 4px rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #333; }
+.bf-filter.is-closed { background: none; padding: 6px 20px 0; }
+.bf-filter.is-closed .bf-filter-row, .bf-filter.is-closed .bf-filter-groups { display: none; }
+.bf-filter:not(.is-closed) .bf-find { margin-bottom: 6px; }
+.bf-flip { min-width: 28px; height: 28px; padding: 0; opacity: .85; }
