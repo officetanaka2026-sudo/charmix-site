@@ -657,51 +657,40 @@
 
   // ===== 3Dビューア（回して見る） =====
   var V = { ready: false };
-  // ===== 360°写真ビューア（回転動画から切り出した写真を、ドラッグで切り替える） =====
-  var SP = { id: null, dir: 1, imgs: [], n: 0, pos: 0, vel: 0, auto: true, open: false, st: null, fixed: null };
-  function openSpin(id) {
+  // ===== 写真ビューア（表・右・裏・左。薄いものは表・裏。タップ・スワイプで切り替え） =====
+  var SP = { id: null, i: 0, imgs: [], open: false };
+  function openPhotos(id) {
     var c = charmById[id], cv = $("#vSpin"), cx = cv.getContext("2d");
-    SP.id = id; SP.dir = c.spin.dirn || 1; SP.imgs = []; SP.n = c.spin.n; SP.pos = 0; SP.vel = 0; SP.auto = true; SP.open = true; SP.fixed = null;
+    SP.id = id; SP.i = 0; SP.open = true; SP.imgs = c.views.map(function (v) { var im = new Image(); im.onload = draw; im.src = v.img; return im; });
     $("#viewerCv").style.display = "none"; cv.hidden = false;
-    var box = cv.getBoundingClientRect(), side = Math.max(300, Math.round(box.width || 480)); cv.width = side; cv.height = side;
-    for (var i = 0; i < SP.n; i++) { var im = new Image(); im.src = c.spin.dir + (i < 10 ? "0" : "") + i + ".webp"; SP.imgs.push(im); }
-    if (!cv._bound) {
-      cv._bound = true;
-      cv.addEventListener("pointerdown", function (e) { SP.st = e.clientX; SP.auto = false; SP.vel = 0; cv.setPointerCapture(e.pointerId); });
-      cv.addEventListener("pointermove", function (e) { if (SP.st === null) return; var dx = e.clientX - SP.st; SP.st = e.clientX; var dv = dx * SP.n / 360 * 1.1 * SP.dir; SP.pos += dv; SP.vel = dv; });
-      function rel() { SP.st = null; clearTimeout(SP.t); SP.t = setTimeout(function () { SP.auto = true; }, 2500); }
-      cv.addEventListener("pointerup", rel);
-      cv.addEventListener("pointercancel", rel);
-    }
-    showDims(c, null);
-    function loop() {
-      if (!SP.open) return;
-      if (SP.auto) SP.pos += .09 * SP.n / 60; else if (SP.st === null) { SP.pos += SP.vel; SP.vel *= .94; }
-      var k = ((Math.round(SP.pos) % SP.n) + SP.n) % SP.n, im = SP.fixed || SP.imgs[k], W2 = cv.width;
-      cx.clearRect(0, 0, W2, W2);
+    var box = cv.getBoundingClientRect(), side = Math.max(300, Math.round(box.width || 480)), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = side * dpr; cv.height = side * dpr;
+    function draw() {
+      var im = SP.imgs[SP.i], W2 = cv.width; cx.clearRect(0, 0, W2, W2);
       if (im && im.complete && im.naturalWidth) {
-        var sc = SP.fixed ? Math.min(W2 * .86 / im.naturalWidth, W2 * .86 / im.naturalHeight) : Math.min(W2 * .86 / (c.spin.w || im.naturalWidth), W2 * .86 / (c.spin.h || im.naturalHeight)), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
-        cx.drawImage(im, (W2 - w) / 2, (W2 - h) / 2, w, h);
+        var sc = Math.min(W2 * .9 / im.naturalWidth, W2 * .9 / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+        cx.imageSmoothingQuality = "high"; cx.drawImage(im, (W2 - w) / 2, (W2 - h) / 2, w, h);
       }
-      requestAnimationFrame(loop);
     }
-    $("#viewer").hidden = false; requestAnimationFrame(loop);
-  }
-  // 4方向の写真（360°の横に並べる）。タップでその写真を大きく表示、「360°」で回転に戻る
-  function buildPhotos(c) {
-    var box = $("#vPhotos");
-    if (!c.views || !c.views.length) { box.hidden = true; box.innerHTML = ""; return; }
-    var html = '<button type="button" class="is-active" data-pv="-1"><img alt="" src="' + c.views[0].img + '" style="opacity:.0;height:0"><span style="font-size:13px;margin:12px 0">360°</span></button>';
-    c.views.forEach(function (v, i) { html += '<button type="button" data-pv="' + i + '"><img alt="" src="' + v.img + '"><span>' + v.label + '</span></button>'; });
-    box.innerHTML = html; box.hidden = false;
-    box.querySelectorAll("button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var i = +b.dataset.pv;
-        box.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-active", x === b); });
-        if (i < 0) { SP.fixed = null; SP.auto = true; }
-        else { var im = new Image(); im.src = c.views[i].img; SP.fixed = im; SP.auto = false; SP.vel = 0; }
-      });
-    });
+    SP.draw = draw;
+    function go(i) {
+      var n = SP.imgs.length; SP.i = ((i % n) + n) % n; draw();
+      document.querySelectorAll("#vPhotos button").forEach(function (b, k) { b.classList.toggle("is-active", k === SP.i); });
+    }
+    SP.go = go;
+    if (!cv._bound) {
+      cv._bound = true; var x0 = null, moved = false;
+      cv.addEventListener("pointerdown", function (e) { x0 = e.clientX; moved = false; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", function (e) { if (x0 === null) return; var dx = e.clientX - x0; if (Math.abs(dx) > 40) { moved = true; SP.go(SP.i + (dx < 0 ? 1 : -1)); x0 = e.clientX; } });
+      cv.addEventListener("pointerup", function () { if (x0 !== null && !moved && SP.imgs.length > 1) SP.go(SP.i + 1); x0 = null; });
+      cv.addEventListener("pointercancel", function () { x0 = null; });
+    }
+    var strip = $("#vPhotos");
+    strip.innerHTML = c.views.map(function (v, i) { return '<button type="button"' + (i === 0 ? ' class="is-active"' : '') + ' data-pv="' + i + '"><img alt="" src="' + v.img + '"><span>' + v.label + '</span></button>'; }).join("");
+    strip.hidden = c.views.length < 2;
+    strip.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { SP.go(+b.dataset.pv); }); });
+    showDims(c, null); draw();
+    $("#viewer").hidden = false;
   }
   function showDims(c, d) {
     var box = $("#vDims");
@@ -712,9 +701,9 @@
   }
   function openViewer(id) {
     if (!THREE) return;
-    SP.open = false; $("#vSpin").hidden = true; $("#viewerCv").style.display = "";
+    SP.open = false; $("#vSpin").hidden = true; $("#vPhotos").hidden = true; $("#viewerCv").style.display = "";
     document.querySelectorAll("[data-vface]").forEach(function (b) { b.style.display = ""; });
-    if (charmById[id].spin) { openSpin(id); return; }
+    if (charmById[id].views) { openPhotos(id); return; }
     if (!V.ready) {
       V.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); V.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       V.scene = new THREE.Scene(); addLights(V.scene);
@@ -760,7 +749,7 @@
     if (!V.dragging) { V.yaw += V.vyaw; V.vyaw *= .94; }
     V.obj.rotation.set(V.pitch, V.yaw, 0); V.renderer.render(V.scene, V.camera); requestAnimationFrame(vLoop);
   }
-  function closeViewer() { V.open = false; SP.open = false; $("#viewer").hidden = true; }
+  function closeViewer() { V.open = false; SP.open = false; $("#vPhotos").hidden = true; $("#viewer").hidden = true; }
   $("#viewerX").addEventListener("click", closeViewer);
   $("#viewer").addEventListener("click", function (e) { if (e.target === this) closeViewer(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && V.open) closeViewer(); });
