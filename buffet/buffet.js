@@ -152,8 +152,9 @@
   if (LAYOUT) document.documentElement.setAttribute("data-layout", LAYOUT);
   var basesEl = $("#bases");
   var GROUPS = [
-    { key: "keychain", en: "KEYCHAIN", ja: "キーチェーン", ids: ["carabiner-s", "carabiner-l"] },
-    { key: "bracelet", en: "BRACELET", ja: "ブレスレット", ids: ["bracelet"] }
+    { key: "keychain", en: "KEYCHAIN", ja: "キーチェーン", ids: ["carabiner-s", "carabiner-l"] }
+    // ブレスレットはチャームの写真がそろうまで本番では出さない（コードは残してある）。出すときは次の行を戻す:
+    // , { key: "bracelet", en: "BRACELET", ja: "ブレスレット", ids: ["bracelet"] }
   ];
   GROUPS.forEach(function (g) {
     var sec = document.createElement("div"); sec.className = "bf-group bf-group-" + g.key;

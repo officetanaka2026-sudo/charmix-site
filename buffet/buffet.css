@@ -253,3 +253,13 @@ body.bf-dragging { cursor: grabbing; -webkit-user-select: none; user-select: non
   #step3 .bf-stage { max-width: none; width: 100vw; margin-left: calc(50% - 50vw); }
   #step3 .bf-tray-note { margin-top: 6px; }
 }
+
+.bf-find-row { display: flex; align-items: center; gap: 10px; }
+.bf-pcnote { display: none; margin: 0; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) { .bf-pcnote { display: block; } }
+@media (max-width: 760px) {
+  #step3 .bf-h { text-align: left; padding: 0 14px; }
+  #step3 .bf-toolbar { padding: 0 14px; }
+  #step3 .bf-status { padding: 0 14px; text-align: left; }
+  #step3 .bf-tray-note { text-align: left; padding: 0 14px; }
+}
