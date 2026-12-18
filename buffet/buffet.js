@@ -564,6 +564,7 @@
   var omaTimers = [];
   $("#omakase").addEventListener("click", function () {
     omaTimers.forEach(clearTimeout); omaTimers = [];
+    if (!dockOpen) setDockOpen(true);     // 押した瞬間にトレイを開いて、つく様子を見せる
     var cap = baseDef(state.base).capacity;
     state.picked.slice().forEach(function (id) { pickedRemove(id); });
     var n = Math.min(cap, 4 + Math.floor(Math.random() * (cap - 3)));
