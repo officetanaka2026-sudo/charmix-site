@@ -167,6 +167,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 760px) { .ev-text br.pc { display: none; } }
 .ev-text .ph { display: inline-block; }
 
-.ev-gallery { grid-template-columns: repeat(3, 1fr) !important; }
-.ev-gallery img { aspect-ratio: 3 / 4 !important; }
-@media (max-width: 760px) { .ev-gallery { gap: 6px !important; } }
+.ev-gallery img { aspect-ratio: 4 / 3 !important; }
+.ev-hero-img { max-width: 1100px; margin: 32px auto 0; padding: 0 20px; }
+.ev-hero-img img { width: 100%; display: block; }
