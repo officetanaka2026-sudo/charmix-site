@@ -3,6 +3,9 @@
 // 写真は images/ に入れて "images/ファイル名.jpg" と書く。
 // price は空なら表示しない（チャームビュッフェは選んだパーツで値段が変わるため）。
 window.CHARMIX_PRODUCTS = [
+  { name: "チャーム キーリング 12", en: "charm keyring 12", category: "keyring", image: "images/keyring-12.jpg" },
+  { name: "チャーム キーリング 13", en: "charm keyring 13", category: "keyring", image: "images/keyring-13.jpg" },
+  { name: "チャーム キーリング 14", en: "charm keyring 14", category: "keyring", image: "images/keyring-14.jpg" },
   { name: "チャーム キーリング 01", en: "charm keyring 01", category: "keyring", image: "images/keyring-01.jpg" },
   { name: "チャーム キーリング 02", en: "charm keyring 02", category: "keyring", image: "images/keyring-02.jpg" },
   { name: "チャーム キーリング 03", en: "charm keyring 03", category: "keyring", image: "images/keyring-03.jpg" },
@@ -14,8 +17,6 @@ window.CHARMIX_PRODUCTS = [
   { name: "チャーム キーリング 09", en: "charm keyring 09", category: "keyring", image: "images/keyring-09.jpg" },
   { name: "チャーム キーリング 10", en: "charm keyring 10", category: "keyring", image: "images/keyring-10.jpg" },
   { name: "チャーム キーリング 11", en: "charm keyring 11", category: "keyring", image: "images/keyring-11.jpg" },
-  { name: "チャーム ネックレス 01", en: "charm necklace 01", category: "necklace", image: "images/necklace-01.jpg" },
-  { name: "チャーム ブレスレット 01", en: "charm bracelet 01", category: "bracelet", image: "images/bracelet-01.jpg" },
 ];
 
 // イベント出店スケジュール（日付の古いものは自動で「終了」表示）

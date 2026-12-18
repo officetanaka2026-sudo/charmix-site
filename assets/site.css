@@ -170,3 +170,4 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ev-gallery img { aspect-ratio: 4 / 3 !important; }
 .ev-hero-img { max-width: 1100px; margin: 32px auto 0; padding: 0 20px; }
 .ev-hero-img img { width: 100%; display: block; }
+.empty small { display: block; margin-top: 14px; font-family: var(--ja); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
