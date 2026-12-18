@@ -162,3 +162,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .contact-pop button { font-family: var(--en); font-size: 10px; letter-spacing: .2em; padding: 8px 16px; border: 1px solid var(--ink); background: #fff; margin: 0 4px; }
 .contact-pop button.pri { background: var(--ink); color: #fff; }
 .foot-nav { flex-wrap: wrap; justify-content: center; }
+
+.ev-text p { text-wrap: pretty; word-break: auto-phrase; line-break: strict; }
+@media (max-width: 760px) { .ev-text br.pc { display: none; } }
+.ev-text .ph { display: inline-block; }
