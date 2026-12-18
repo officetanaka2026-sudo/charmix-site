@@ -371,6 +371,11 @@
     var tg = targetOf(it); it.px = tg.x; it.py = tg.y - (E.visibleNow() ? 170 : 0); applyItem(it);
     return true;
   };
+  E.slotScreen = function (i) {
+    var g = slotsNow()[i]; if (!g || !renderer) return null;
+    var r = renderer.domElement.getBoundingClientRect(), it = E.slotOwner[i], h = it ? it.h : 60;
+    return { x: r.left + g.x * r.width / W, y: r.top + (g.y + h * .5) * r.height / H };
+  };
   E.visibleNow = function () { return E.mount && E.mount.offsetParent !== null && E.running; };
   function placeAt(it, t, i) {
     it.mode = t === "slot" ? "slot" : "tray";
@@ -450,8 +455,12 @@
     for (var i = 0; i < hits.length; i++) { var it = hits[i].object.userData.item; if (it) return it; }
     return null;
   }
+  function sway(except) {
+    E.items.forEach(function (o) { if (o.mode === "slot" && o !== except) o.av += (Math.random() < .5 ? -1 : 1) * (1.6 + Math.random() * 1.2); });
+  }
   function onDown(e) {
-    var it = pickItem(e.clientX, e.clientY); if (!it) return;
+    var it = pickItem(e.clientX, e.clientY); if (!it) { sway(); return; }
+    sway(it);
     var p = toLogical(e.clientX, e.clientY);
     renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.classList.add("is-grab");
     E.drag = { it: it, x: p.x, y: p.y, ox: p.x - it.px, oy: p.y - it.py, sx: p.x, sy: p.y, t: performance.now(), from: { mode: it.mode, slot: it.slot, well: it.well } };
@@ -494,7 +503,10 @@
     if (soldOut(id)) return false;
     if (!E.ready || !E.add(id, { at: at, toChain: toChain })) { flash($("#dock")); return false; }
     state.picked.push(id); syncShelf(); renderCount();
-    if (fromImg) fly(fromImg);
+    if (fromImg) {
+      var it0 = E.items[E.items.length - 1], sp = it0 && it0.mode === "slot" ? E.slotScreen(it0.slot) : null;
+      fly(fromImg, sp);
+    }
     return true;
   }
 
@@ -562,7 +574,7 @@
   $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
   // おまかせ：押すたびに入れ替え。ベースのチェーンに、ランダムに4〜8個（トレイには置かない）
   var omaTimers = [];
-  $("#omakase").addEventListener("click", function () {
+  function runOmakase() {
     omaTimers.forEach(clearTimeout); omaTimers = [];
     if (!dockOpen) setDockOpen(true);     // 押した瞬間にトレイを開いて、つく様子を見せる
     var cap = baseDef(state.base).capacity;
@@ -573,7 +585,9 @@
     pool.slice(0, n).forEach(function (c, i) {
       omaTimers.push(setTimeout(function () { var b = shelf.querySelector('.bf-charm[data-id="' + c.id + '"]'); pickedAdd(c.id, null, b && b.querySelector("img"), true); }, 120 + i * 110));
     });
-  });
+  }
+  $("#omakase").addEventListener("click", runOmakase);
+  $("#omakase2").addEventListener("click", runOmakase);
   $("#fOpen").addEventListener("click", function () { var f = $("#filter"); f.classList.toggle("is-closed"); var o = !f.classList.contains("is-closed"); this.setAttribute("aria-expanded", o); if (o) $("#q").focus(); });
   // --- 在庫（売り切れ表示）。在庫管理が設定されていない間は、何も変わりません ---
   var STOCK = null;
@@ -597,8 +611,8 @@
     $("#next2").disabled = state.picked.length === 0;
   }
   function flash(el) { el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 }); }
-  function fly(imgEl) {
-    var tgt = (dockOpen ? $("#dockStage") : $("#dockHead")).getBoundingClientRect();
+  function fly(imgEl, pt) {
+    var tgt = pt ? { left: pt.x, top: pt.y - 60, width: 0, height: 120 } : (dockOpen ? $("#dockStage") : $("#dockHead")).getBoundingClientRect();
     var a = imgEl.getBoundingClientRect(), g = document.createElement("img"); g.src = imgEl.src; g.className = "bf-fly";
     g.style.cssText += "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
     document.body.appendChild(g);
