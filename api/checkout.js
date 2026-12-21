@@ -13,7 +13,7 @@ const BASES = {
   "carabiner-s": { name: "キーチェーン カラビナ（小）", price: 1100, capacity: 8 },
   "carabiner-l": { name: "キーチェーン カラビナ（大）", price: 1100, capacity: 8 },
 };
-const CHARM_PRICE = 900;
+const CHARM_PRICE = 800;
 const SHIPPING = 600;   // 送料：全国一律・1回の注文につき（buffet/config.js の shipping と同じ値に）
 
 const { newOrderRef, decodeImage, saveOrder, sendMail, orderHtml } = require("./_order");
