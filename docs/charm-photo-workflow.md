@@ -33,5 +33,5 @@
 ## 追加ルール（kento 12/16）
 - **一覧（トップ）で最初に見せる面は、よりカラフルな方**（彩度の平均が高い面）。ビルドが自動で選ぶ。固定したいときは manifest の `"main": 0|1`。
 - **毎回の取り込みの最後に未掲載の報告をする**: `python3 -I tools/charm_ingest.py report --src /mnt/user-data/uploads/Downloads` を実行し、出力された `unlisted.jpg`（写真ごと未使用／物体が未使用を画像つきで一覧）を、理由を添えて kento に送る。
-- 写真の元データ(HEIC)は Mac の ~/workspace/charmix/photos にも置く（kento の許可後）。取り込み済み／未掲載は report の結果と charms.js で分かる。
+- ★写真は毎回必ず保存する（kento 12/21。過去分も今後のアップ分も全部）。元データ(HEIC/JPG)・AI生成画像・参考画像は /mnt/project-files/charmix/photos_original/{charm_shots,home_event,ai_generated,references}/ にコピーしてから取り込む（cp --update=none）。取り込み済み／未掲載は report の結果と charms.js で分かる。
 - 細部が粗い・白飛びするもの（キラキラのアクリルなど）は載せない。1個ずつ、近づけて撮り直す（並べ撮りは小物だと画質が粗くなる）。
