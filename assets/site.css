@@ -163,9 +163,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .contact-pop button.pri { background: var(--ink); color: #fff; }
 .foot-nav { flex-wrap: wrap; justify-content: center; }
 
-.ev-text p { text-wrap: pretty; word-break: auto-phrase; line-break: strict; }
-@media (max-width: 760px) { .ev-text br.pc { display: none; } }
-.ev-text .ph { display: inline-block; }
+.ev-text p, .concept-text p { text-wrap: pretty; word-break: auto-phrase; line-break: strict; }
+@media (max-width: 760px) { .ev-text br.pc, .concept-text br.pc { display: none; } .concept-text p { text-align: left; } }
+.ev-text .ph, .concept-text .ph { display: inline-block; }
 
 .ev-gallery img { aspect-ratio: 4 / 3 !important; }
 .ev-hero-img { max-width: 1100px; margin: 32px auto 0; padding: 0 20px; }
