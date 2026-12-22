@@ -1601,7 +1601,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-039",
@@ -1639,7 +1640,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-040",
@@ -1677,7 +1679,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-041",
@@ -1716,7 +1719,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-042",
@@ -1754,7 +1758,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-043",
@@ -1800,55 +1805,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
-  },
-  {
-   "id": "ch-044",
-   "name": "ホースのレザーチャーム",
-   "views": [
-    {
-     "photo": 5777,
-     "at": [
-      2142,
-      1510
-     ]
-    },
-    {
-     "photo": 5778,
-     "at": [
-      2192,
-      1442
-     ]
-    }
-   ],
-   "labels": [
-    "表",
-    "裏"
-   ],
-   "tags": {
-    "genre": [
-     "チャーム"
-    ],
-    "material": [
-     "レザー"
-    ],
-    "color": [
-     "ベージュ",
-     "黒"
-    ],
-    "mood": [
-     "ガーリー",
-     "ポップ"
-    ],
-    "words": [
-     "馬",
-     "ホース",
-     "ポニー",
-     "レザー"
-    ]
-   },
-   "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-045",
@@ -1894,7 +1852,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-046",
@@ -1942,7 +1901,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-047",
@@ -1984,7 +1944,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-048",
@@ -2022,7 +1983,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-049",
@@ -2063,7 +2025,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-050",
@@ -2101,7 +2064,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-051",
@@ -2141,7 +2105,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-052",
@@ -2182,22 +2147,31 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-053",
-   "name": "コッパーバー（Le Vrai Matabœuf）",
+   "name": "コッパーバー（Matabœuf / Vernaison Rhône / Fin de Rhône）",
    "views": [
     {
      "photo": 5795
     },
     {
      "photo": 5796
+    },
+    {
+     "photo": 5797
+    },
+    {
+     "photo": 5798
     }
    ],
    "labels": [
     "表",
-    "裏"
+    "右",
+    "裏",
+    "左"
    ],
    "tags": {
     "genre": [
@@ -2221,45 +2195,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
-  },
-  {
-   "id": "ch-054",
-   "name": "コッパーバー（Fin de Rhône）",
-   "views": [
-    {
-     "photo": 5797
-    },
-    {
-     "photo": 5798
-    }
-   ],
-   "labels": [
-    "表",
-    "裏"
-   ],
-   "tags": {
-    "genre": [
-     "プレート"
-    ],
-    "material": [
-     "金属"
-    ],
-    "color": [
-     "ゴールド",
-     "茶"
-    ],
-    "mood": [
-     "フレンチ",
-     "レトロ"
-    ],
-    "words": [
-     "バー",
-     "Fin de Rhône"
-    ]
-   },
-   "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-055",
@@ -2300,7 +2237,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-056",
@@ -2336,47 +2274,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
-  },
-  {
-   "id": "ch-057",
-   "name": "ラメのハート（チェーン付き）",
-   "views": [
-    {
-     "photo": 5803
-    },
-    {
-     "photo": 5804
-    }
-   ],
-   "labels": [
-    "表",
-    "裏"
-   ],
-   "tags": {
-    "genre": [
-     "チャーム"
-    ],
-    "material": [
-     "アクリル",
-     "ラメ"
-    ],
-    "color": [
-     "白",
-     "透明"
-    ],
-    "mood": [
-     "ガーリー",
-     "平成ギャル"
-    ],
-    "words": [
-     "ハート",
-     "ラメ",
-     "グリッター"
-    ]
-   },
-   "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-058",
@@ -2417,7 +2316,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-059",
@@ -2457,7 +2357,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-060",
@@ -2496,7 +2397,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-061",
@@ -2536,7 +2438,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-062",
@@ -2576,7 +2479,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-063",
@@ -2615,7 +2519,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-064",
@@ -2655,7 +2560,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-065",
@@ -2693,7 +2599,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-066",
@@ -2735,7 +2642,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-067",
@@ -2775,7 +2683,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-068",
@@ -2816,7 +2725,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-069",
@@ -2856,7 +2766,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-070",
@@ -2896,7 +2807,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-071",
@@ -2936,7 +2848,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-072",
@@ -2974,7 +2887,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-073",
@@ -3014,7 +2928,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-074",
@@ -3055,7 +2970,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-075",
@@ -3098,7 +3014,8 @@
    },
    "straighten": "none",
    "bright": true,
-   "sr": 90
+   "sr": 90,
+   "main": 0
   },
   {
    "id": "ch-076",
@@ -3137,7 +3054,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-077",
@@ -3180,7 +3098,8 @@
    },
    "straighten": "none",
    "bright": true,
-   "sr": 0
+   "sr": 0,
+   "main": 0
   },
   {
    "id": "ch-078",
@@ -3220,7 +3139,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-079",
@@ -3260,7 +3180,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-080",
@@ -3301,7 +3222,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-081",
@@ -3341,7 +3263,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-082",
@@ -3382,7 +3305,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-083",
@@ -3421,7 +3345,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-084",
@@ -3462,7 +3387,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-085",
@@ -3501,7 +3427,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-086",
@@ -3542,7 +3469,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-087",
@@ -3581,7 +3509,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-088",
@@ -3621,7 +3550,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-089",
@@ -3661,7 +3591,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-090",
@@ -3699,7 +3630,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-091",
@@ -3738,7 +3670,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-092",
@@ -3779,7 +3712,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-093",
@@ -3819,24 +3753,35 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-094",
-   "name": "NOUGAT N.7 タグ",
+   "name": "NOUGAT N.7 タグ（ホワイト×レッド）",
    "views": [
+    {
+     "photo": 5883,
+     "rot": 2
+    },
+    {
+     "photo": 5885,
+     "rot": 2
+    },
     {
      "photo": 5882,
      "rot": 2
     },
     {
-     "photo": 5883,
+     "photo": 5884,
      "rot": 2
     }
    ],
    "labels": [
     "表",
-    "裏"
+    "右",
+    "裏",
+    "左"
    ],
    "tags": {
     "genre": [
@@ -3857,51 +3802,14 @@
     "words": [
      "NOUGAT",
      "ヌガー",
-     "モンテリマール"
-    ]
-   },
-   "straighten": "none",
-   "bright": true
-  },
-  {
-   "id": "ch-095",
-   "name": "ホワイト×レッドのバー",
-   "views": [
-    {
-     "photo": 5884,
-     "rot": 2
-    },
-    {
-     "photo": 5885,
-     "rot": 2
-    }
-   ],
-   "labels": [
-    "表",
-    "裏"
-   ],
-   "tags": {
-    "genre": [
-     "プレート"
-    ],
-    "material": [
-     "プラスチック"
-    ],
-    "color": [
-     "白",
-     "赤"
-    ],
-    "mood": [
-     "レトロ",
-     "モード"
-    ],
-    "words": [
+     "モンテリマール",
      "バー",
      "スティック"
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-096",
@@ -3943,7 +3851,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-097",
@@ -3984,7 +3893,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-098",
@@ -4027,7 +3937,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-099",
@@ -4069,7 +3980,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-100",
@@ -4108,7 +4020,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-101",
@@ -4147,7 +4060,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-102",
@@ -4185,7 +4099,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-103",
@@ -4225,7 +4140,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-104",
@@ -4265,7 +4181,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-105",
@@ -4307,7 +4224,8 @@
    },
    "straighten": "none",
    "bright": true,
-   "sr": 90
+   "sr": 90,
+   "main": 0
   },
   {
    "id": "ch-106",
@@ -4345,7 +4263,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-107",
@@ -4385,7 +4304,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-108",
@@ -4425,7 +4345,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-109",
@@ -4479,7 +4400,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-110",
@@ -4518,7 +4440,8 @@
     ]
    },
    "straighten": "rect",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-111",
@@ -4598,7 +4521,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-113",
@@ -4639,7 +4563,8 @@
     ]
    },
    "straighten": "none",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-114",
@@ -4680,7 +4605,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-115",
@@ -4725,7 +4651,8 @@
    },
    "straighten": "none",
    "bright": true,
-   "sr": 90
+   "sr": 90,
+   "main": 0
   },
   {
    "id": "ch-116",
@@ -4766,7 +4693,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-117",
@@ -4807,7 +4735,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-118",
@@ -4847,7 +4776,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-119",
@@ -4887,7 +4817,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-120",
@@ -4926,7 +4857,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-121",
@@ -4966,7 +4898,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-122",
@@ -5006,7 +4939,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-123",
@@ -5046,7 +4980,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-124",
@@ -5083,7 +5018,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-125",
@@ -5123,7 +5059,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-126",
@@ -5161,7 +5098,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-127",
@@ -5201,7 +5139,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-128",
@@ -5243,7 +5182,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-129",
@@ -5284,7 +5224,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   },
   {
    "id": "ch-130",
@@ -5323,7 +5264,8 @@
     ]
    },
    "straighten": "ring",
-   "bright": true
+   "bright": true,
+   "main": 0
   }
  ],
  "unlisted": [
@@ -5378,6 +5320,32 @@
    "views": [
     {
      "photo": 5959
+    }
+   ]
+  },
+  {
+   "id": "del-044",
+   "name": "ホースのレザーチャーム",
+   "reason": "12/22 kento指示で削除",
+   "views": [
+    {
+     "photo": 5777
+    },
+    {
+     "photo": 5778
+    }
+   ]
+  },
+  {
+   "id": "del-057",
+   "name": "ラメのハート（チェーン付き）",
+   "reason": "12/22 kento指示で削除",
+   "views": [
+    {
+     "photo": 5803
+    },
+    {
+     "photo": 5804
     }
    ]
   }
