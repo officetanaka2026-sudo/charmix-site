@@ -1554,6 +1554,3776 @@
     ]
    },
    "straighten": "none"
+  },
+  {
+   "id": "ch-038",
+   "name": "サイコロ（ラインストーン）",
+   "views": [
+    {
+     "photo": 5764
+    },
+    {
+     "photo": 5765
+    },
+    {
+     "photo": 5766
+    },
+    {
+     "photo": 5767
+    }
+   ],
+   "labels": [
+    "表",
+    "右",
+    "裏",
+    "左"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "レジン",
+     "ガラス"
+    ],
+    "color": [
+     "白",
+     "シルバー"
+    ],
+    "mood": [
+     "ポップ",
+     "ガーリー"
+    ],
+    "words": [
+     "サイコロ",
+     "ダイス",
+     "ラインストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-039",
+   "name": "ハンマード・スター",
+   "views": [
+    {
+     "photo": 5769
+    },
+    {
+     "photo": 5770
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー"
+    ],
+    "mood": [
+     "モード",
+     "ガーリー"
+    ],
+    "words": [
+     "星",
+     "スター",
+     "ワイヤー"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-040",
+   "name": "黒いハート（ラメ）",
+   "views": [
+    {
+     "photo": 5771
+    },
+    {
+     "photo": 5772
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "ラメ",
+     "樹脂"
+    ],
+    "color": [
+     "黒"
+    ],
+    "mood": [
+     "モード",
+     "ガーリー"
+    ],
+    "words": [
+     "ハート",
+     "ラメ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-041",
+   "name": "ゾンビベア",
+   "views": [
+    {
+     "photo": 5773
+    },
+    {
+     "photo": 5774
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "ラバー"
+    ],
+    "color": [
+     "黒",
+     "緑"
+    ],
+    "mood": [
+     "ポップ",
+     "ハロウィン"
+    ],
+    "words": [
+     "クマ",
+     "ベア",
+     "ゾンビ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-042",
+   "name": "ゴールドのコイン",
+   "views": [
+    {
+     "photo": 5775
+    },
+    {
+     "photo": 5776
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "ゴールド"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "コイン",
+     "メダル",
+     "お花"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-043",
+   "name": "ブラウンのレザースター",
+   "views": [
+    {
+     "photo": 5777,
+     "at": [
+      1124,
+      990
+     ]
+    },
+    {
+     "photo": 5778,
+     "at": [
+      1266,
+      866
+     ]
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "レザー"
+    ],
+    "color": [
+     "茶"
+    ],
+    "mood": [
+     "ガーリー",
+     "ポップ"
+    ],
+    "words": [
+     "星",
+     "スター",
+     "レザー"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-044",
+   "name": "ホースのレザーチャーム",
+   "views": [
+    {
+     "photo": 5777,
+     "at": [
+      2142,
+      1510
+     ]
+    },
+    {
+     "photo": 5778,
+     "at": [
+      2192,
+      1442
+     ]
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "レザー"
+    ],
+    "color": [
+     "ベージュ",
+     "黒"
+    ],
+    "mood": [
+     "ガーリー",
+     "ポップ"
+    ],
+    "words": [
+     "馬",
+     "ホース",
+     "ポニー",
+     "レザー"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-045",
+   "name": "シルバーのレザースター",
+   "views": [
+    {
+     "photo": 5777,
+     "at": [
+      1456,
+      2336
+     ]
+    },
+    {
+     "photo": 5778,
+     "at": [
+      1251,
+      2372
+     ]
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "レザー"
+    ],
+    "color": [
+     "シルバー"
+    ],
+    "mood": [
+     "ガーリー",
+     "ポップ"
+    ],
+    "words": [
+     "星",
+     "スター",
+     "レザー"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-046",
+   "name": "BEAVIS AND BUTT-HEAD アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5779,
+     "at": [
+      1265,
+      1993
+     ]
+    },
+    {
+     "photo": 5780,
+     "at": [
+      1206,
+      2063
+     ]
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "赤",
+     "黒"
+    ],
+    "mood": [
+     "アメリカン",
+     "ポップ"
+    ],
+    "words": [
+     "ビーバス",
+     "バットヘッド",
+     "アニメ",
+     "MTV"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-047",
+   "name": "CALTEX トライアングル アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5781
+    },
+    {
+     "photo": 5782
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "赤",
+     "青"
+    ],
+    "mood": [
+     "レトロ",
+     "アメリカン"
+    ],
+    "words": [
+     "CALTEX",
+     "ガソリン",
+     "BUGATTI",
+     "クラシックカー",
+     "三角"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-048",
+   "name": "ONAKA SASU SASU タグ",
+   "views": [
+    {
+     "photo": 5783
+    },
+    {
+     "photo": 5784
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "ビニール"
+    ],
+    "color": [
+     "黄",
+     "青"
+    ],
+    "mood": [
+     "ポップ"
+    ],
+    "words": [
+     "おなかさすさす",
+     "モクモクちゃん",
+     "タグ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-049",
+   "name": "Brooke Bond 紅茶 アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5785
+    },
+    {
+     "photo": 5786
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "緑",
+     "白",
+     "透明"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "紅茶",
+     "THE",
+     "Brooke Bond",
+     "茶摘み"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-050",
+   "name": "シルバーのワンちゃん",
+   "views": [
+    {
+     "photo": 5788
+    },
+    {
+     "photo": 5789
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "犬",
+     "ドッグ",
+     "ピューター"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-051",
+   "name": "LUCAS トライアングル アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5790
+    },
+    {
+     "photo": 5791
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "赤",
+     "黒"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "LUCAS",
+     "三角",
+     "ナンテール"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-052",
+   "name": "ストロベリー（赤エナメル）",
+   "views": [
+    {
+     "photo": 5792
+    },
+    {
+     "photo": 5794
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "フルーツ"
+    ],
+    "material": [
+     "エナメル",
+     "金属"
+    ],
+    "color": [
+     "赤",
+     "シルバー"
+    ],
+    "mood": [
+     "ガーリー",
+     "ポップ"
+    ],
+    "words": [
+     "いちご",
+     "ストロベリー",
+     "フルーツ",
+     "ラインストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-053",
+   "name": "コッパーバー（Le Vrai Matabœuf）",
+   "views": [
+    {
+     "photo": 5795
+    },
+    {
+     "photo": 5796
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "プレート"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "ゴールド",
+     "茶"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "バー",
+     "Matabœuf",
+     "VERNAISON RHONE"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-054",
+   "name": "コッパーバー（Fin de Rhône）",
+   "views": [
+    {
+     "photo": 5797
+    },
+    {
+     "photo": 5798
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "プレート"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "ゴールド",
+     "茶"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "バー",
+     "Fin de Rhône"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-055",
+   "name": "JAUFFRE メダル",
+   "views": [
+    {
+     "photo": 5799
+    },
+    {
+     "photo": 5800
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "JAUFFRE",
+     "PARIS",
+     "MARSEILLE",
+     "AVIGNON",
+     "メダル"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-056",
+   "name": "シルバーのスパイラル",
+   "views": [
+    {
+     "photo": 5801
+    },
+    {
+     "photo": 5802
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー"
+    ],
+    "mood": [
+     "モード"
+    ],
+    "words": [
+     "渦巻き",
+     "スパイラル"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-057",
+   "name": "ラメのハート（チェーン付き）",
+   "views": [
+    {
+     "photo": 5803
+    },
+    {
+     "photo": 5804
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "アクリル",
+     "ラメ"
+    ],
+    "color": [
+     "白",
+     "透明"
+    ],
+    "mood": [
+     "ガーリー",
+     "平成ギャル"
+    ],
+    "words": [
+     "ハート",
+     "ラメ",
+     "グリッター"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-058",
+   "name": "lait MONT BLANC / tonimalt アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5805
+    },
+    {
+     "photo": 5806
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "白",
+     "青",
+     "赤"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "牛乳",
+     "MONT BLANC",
+     "tonimalt",
+     "スクエア"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-059",
+   "name": "CAMAGENCE メダル",
+   "views": [
+    {
+     "photo": 5807
+    },
+    {
+     "photo": 5808
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "グレー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "カメルーン",
+     "CAMAGENCE",
+     "CAMVOYAGES",
+     "ヤウンデ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-060",
+   "name": "Audoire アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5809
+    },
+    {
+     "photo": 5810
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "Audoire",
+     "パリ",
+     "風景画"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-061",
+   "name": "CARROSSERIE AZUR アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5811
+    },
+    {
+     "photo": 5812
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "水色",
+     "黒"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "CARROSSERIE AZUR",
+     "カロッセリー",
+     "ST ROMANS"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-062",
+   "name": "SKIPPY ピーナッツバター ミニチュア",
+   "views": [
+    {
+     "photo": 5813
+    },
+    {
+     "photo": 5814
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "樹脂"
+    ],
+    "color": [
+     "茶",
+     "青"
+    ],
+    "mood": [
+     "アメリカン",
+     "ポップ"
+    ],
+    "words": [
+     "SKIPPY",
+     "ピーナッツバター",
+     "ミニチュア",
+     "瓶"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-063",
+   "name": "FLEURYKREM メダル",
+   "views": [
+    {
+     "photo": 5815
+    },
+    {
+     "photo": 5816
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "茶",
+     "ゴールド"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "FLEURYKREM",
+     "VOSGES",
+     "民族衣装"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-064",
+   "name": "REMORQUE MAGASIN / COUPE 1901 アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5817
+    },
+    {
+     "photo": 5818
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "OXEBO",
+     "COUPE 1901",
+     "クラシックカー",
+     "シールド"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-065",
+   "name": "ゴールドのアンパサンド",
+   "views": [
+    {
+     "photo": 5820
+    },
+    {
+     "photo": 5821
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "ゴールド"
+    ],
+    "mood": [
+     "ガーリー",
+     "モード"
+    ],
+    "words": [
+     "&",
+     "アンパサンド",
+     "ラインストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-066",
+   "name": "レインボーの「D」",
+   "views": [
+    {
+     "photo": 5822
+    },
+    {
+     "photo": 5823
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "ピンク",
+     "黄",
+     "青",
+     "緑"
+    ],
+    "mood": [
+     "ポップ",
+     "平成ギャル"
+    ],
+    "words": [
+     "イニシャル",
+     "D",
+     "レインボー",
+     "アルファベット"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-067",
+   "name": "バルーンを持つ赤ネコ",
+   "views": [
+    {
+     "photo": 5824
+    },
+    {
+     "photo": 5825
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "ラバー"
+    ],
+    "color": [
+     "赤",
+     "水色"
+    ],
+    "mood": [
+     "ポップ",
+     "レトロ"
+    ],
+    "words": [
+     "ネコ",
+     "猫",
+     "風船",
+     "SWIMMER"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-068",
+   "name": "ブラックのスタッグ レザータグ",
+   "views": [
+    {
+     "photo": 5826
+    },
+    {
+     "photo": 5827
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "タグ"
+    ],
+    "material": [
+     "レザー"
+    ],
+    "color": [
+     "黒",
+     "ゴールド"
+    ],
+    "mood": [
+     "フレンチ",
+     "モード"
+    ],
+    "words": [
+     "鹿",
+     "スタッグ",
+     "ALI",
+     "CHAUSSEUR",
+     "MONTPELLIER"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-069",
+   "name": "vanille GLACE アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5828
+    },
+    {
+     "photo": 5829
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "オレンジ",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "アイス",
+     "vanille",
+     "GLACE"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-070",
+   "name": "花柄のカメオ",
+   "views": [
+    {
+     "photo": 5830
+    },
+    {
+     "photo": 5831
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "樹脂"
+    ],
+    "color": [
+     "オレンジ",
+     "緑",
+     "ピンク"
+    ],
+    "mood": [
+     "ガーリー",
+     "ヨーロピアン"
+    ],
+    "words": [
+     "お花",
+     "カメオ",
+     "フラワー"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-071",
+   "name": "ブルーのトライアングル",
+   "views": [
+    {
+     "photo": 5832
+    },
+    {
+     "photo": 5833
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "青",
+     "黒"
+    ],
+    "mood": [
+     "モード",
+     "レトロ"
+    ],
+    "words": [
+     "三角",
+     "ブルー",
+     "飛行機",
+     "グラフィック"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-072",
+   "name": "ピンクのファセットハート（チェーン付き）",
+   "views": [
+    {
+     "photo": 5834
+    },
+    {
+     "photo": 5835
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "ピンク",
+     "透明"
+    ],
+    "mood": [
+     "ガーリー",
+     "平成ギャル"
+    ],
+    "words": [
+     "ハート",
+     "キラキラ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-073",
+   "name": "ギタージャック",
+   "views": [
+    {
+     "photo": 5836
+    },
+    {
+     "photo": 5837
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "黒"
+    ],
+    "mood": [
+     "モード",
+     "ポップ"
+    ],
+    "words": [
+     "ギター",
+     "ジャック",
+     "音楽",
+     "プラグ"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-074",
+   "name": "BUITONI RAVIOLI 缶ミニチュア",
+   "views": [
+    {
+     "photo": 5838
+    },
+    {
+     "photo": 5839
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "赤",
+     "黄",
+     "青"
+    ],
+    "mood": [
+     "フレンチ",
+     "ポップ"
+    ],
+    "words": [
+     "BUITONI",
+     "ラビオリ",
+     "缶",
+     "ミニチュア"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-075",
+   "name": "NOSTALGIE キーホルダー",
+   "views": [
+    {
+     "photo": 5841,
+     "rot": 1
+    },
+    {
+     "photo": 5842,
+     "rot": 3
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "ラバー"
+    ],
+    "color": [
+     "青",
+     "赤",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "NOSTALGIE",
+     "ノスタルジー",
+     "ロゴ"
+    ]
+   },
+   "straighten": "none",
+   "bright": true,
+   "sr": 90
+  },
+  {
+   "id": "ch-076",
+   "name": "ブラックのトライアングル（写真）",
+   "views": [
+    {
+     "photo": 5843
+    },
+    {
+     "photo": 5844
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "黒",
+     "白"
+    ],
+    "mood": [
+     "レトロ",
+     "モード"
+    ],
+    "words": [
+     "三角",
+     "フォト",
+     "モノクロ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-077",
+   "name": "フラワーサングラス",
+   "views": [
+    {
+     "photo": 5845
+    },
+    {
+     "photo": 5846
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属",
+     "エナメル"
+    ],
+    "color": [
+     "ピンク",
+     "ゴールド",
+     "白"
+    ],
+    "mood": [
+     "ガーリー",
+     "平成ギャル"
+    ],
+    "words": [
+     "サングラス",
+     "メガネ",
+     "お花",
+     "フラワー"
+    ]
+   },
+   "straighten": "none",
+   "bright": true,
+   "sr": 0
+  },
+  {
+   "id": "ch-078",
+   "name": "AMORA マスタード ティアドロップ",
+   "views": [
+    {
+     "photo": 5847
+    },
+    {
+     "photo": 5848
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "赤",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "AMORA",
+     "ディジョン",
+     "マスタード",
+     "雫"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-079",
+   "name": "ブラックのバルセロスのニワトリ",
+   "views": [
+    {
+     "photo": 5849
+    },
+    {
+     "photo": 5850
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "陶器",
+     "樹脂"
+    ],
+    "color": [
+     "黒",
+     "赤"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "ニワトリ",
+     "ルースター",
+     "ポルトガル"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-080",
+   "name": "黒いリボルバー",
+   "views": [
+    {
+     "photo": 5851,
+     "rot": 1
+    },
+    {
+     "photo": 5852,
+     "rot": 3
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "おもちゃ",
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "黒"
+    ],
+    "mood": [
+     "アメリカン",
+     "レトロ"
+    ],
+    "words": [
+     "ピストル",
+     "銃",
+     "リボルバー"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-081",
+   "name": "赤いキリン",
+   "views": [
+    {
+     "photo": 5853
+    },
+    {
+     "photo": 5854
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "おもちゃ",
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "赤",
+     "オレンジ"
+    ],
+    "mood": [
+     "ポップ",
+     "レトロ"
+    ],
+    "words": [
+     "キリン",
+     "ジラフ",
+     "動物"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-082",
+   "name": "Lutti トフィー アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5855
+    },
+    {
+     "photo": 5856
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "青",
+     "オレンジ"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "Lutti",
+     "トフィー",
+     "キャンディ",
+     "お菓子"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-083",
+   "name": "VAPO GLAS ブルーボトル",
+   "views": [
+    {
+     "photo": 5857
+    },
+    {
+     "photo": 5858
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "青",
+     "白"
+    ],
+    "mood": [
+     "レトロ",
+     "フレンチ"
+    ],
+    "words": [
+     "VAPO GLAS",
+     "ボトル",
+     "スプレー"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-084",
+   "name": "馬のフォト / PARIS-LOTERIE アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5859
+    },
+    {
+     "photo": 5860
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "黒",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "馬",
+     "PARIS-LOTERIE",
+     "宝くじ",
+     "フォト"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-085",
+   "name": "ピンクのストロベリー（ゴールドリーフ）",
+   "views": [
+    {
+     "photo": 5861
+    },
+    {
+     "photo": 5862
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "フルーツ"
+    ],
+    "material": [
+     "樹脂",
+     "金属"
+    ],
+    "color": [
+     "ピンク",
+     "ゴールド"
+    ],
+    "mood": [
+     "ガーリー"
+    ],
+    "words": [
+     "いちご",
+     "ストロベリー",
+     "ラインストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-086",
+   "name": "STELLA ARTOIS 王冠",
+   "views": [
+    {
+     "photo": 5863
+    },
+    {
+     "photo": 5864
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "王冠"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "白",
+     "赤",
+     "シルバー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "ポップ"
+    ],
+    "words": [
+     "ビール",
+     "STELLA ARTOIS",
+     "王冠",
+     "キャップ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-087",
+   "name": "フェズ帽の人形",
+   "views": [
+    {
+     "photo": 5865
+    },
+    {
+     "photo": 5866
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "樹脂"
+    ],
+    "color": [
+     "赤",
+     "茶",
+     "青"
+    ],
+    "mood": [
+     "レトロ"
+    ],
+    "words": [
+     "フェズ",
+     "人形",
+     "顔"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-088",
+   "name": "PARIZOT ディジョンマスタード アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5867
+    },
+    {
+     "photo": 5868
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "赤",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "PARIZOT",
+     "マスタード",
+     "DIJON"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-089",
+   "name": "ジョッキー / WIGG チューインガム アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5870
+    },
+    {
+     "photo": 5871
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "赤",
+     "黄"
+    ],
+    "mood": [
+     "レトロ",
+     "ポップ"
+    ],
+    "words": [
+     "競馬",
+     "WIGG",
+     "チューインガム"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-090",
+   "name": "ブルーのイルカ",
+   "views": [
+    {
+     "photo": 5872
+    },
+    {
+     "photo": 5873
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "樹脂"
+    ],
+    "color": [
+     "青"
+    ],
+    "mood": [
+     "ポップ",
+     "レトロ"
+    ],
+    "words": [
+     "イルカ",
+     "ドルフィン",
+     "海"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-091",
+   "name": "小さなアクリルキーホルダー（赤）",
+   "views": [
+    {
+     "photo": 5876
+    },
+    {
+     "photo": 5877
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "赤",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "ミニ",
+     "スクエア"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-092",
+   "name": "クレストの黄色いミニ アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5878,
+     "rot": 2
+    },
+    {
+     "photo": 5879,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "黄",
+     "ベージュ"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "ミニ",
+     "クレスト",
+     "スクエア"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-093",
+   "name": "ネオンオレンジのドッグタグ",
+   "views": [
+    {
+     "photo": 5880,
+     "rot": 1
+    },
+    {
+     "photo": 5881,
+     "rot": 3
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "タグ"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "オレンジ"
+    ],
+    "mood": [
+     "ポップ",
+     "平成ギャル"
+    ],
+    "words": [
+     "ネオン",
+     "ドッグタグ",
+     "蛍光"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-094",
+   "name": "NOUGAT N.7 タグ",
+   "views": [
+    {
+     "photo": 5882,
+     "rot": 2
+    },
+    {
+     "photo": 5883,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "タグ"
+    ],
+    "material": [
+     "紙",
+     "アクリル"
+    ],
+    "color": [
+     "白",
+     "赤"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "NOUGAT",
+     "ヌガー",
+     "モンテリマール"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-095",
+   "name": "ホワイト×レッドのバー",
+   "views": [
+    {
+     "photo": 5884,
+     "rot": 2
+    },
+    {
+     "photo": 5885,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "プレート"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "白",
+     "赤"
+    ],
+    "mood": [
+     "レトロ",
+     "モード"
+    ],
+    "words": [
+     "バー",
+     "スティック"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-096",
+   "name": "オレンジのグリッタースター",
+   "views": [
+    {
+     "photo": 5886,
+     "rot": 2
+    },
+    {
+     "photo": 5887,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "アクリル",
+     "ラメ"
+    ],
+    "color": [
+     "オレンジ"
+    ],
+    "mood": [
+     "ポップ",
+     "平成ギャル"
+    ],
+    "words": [
+     "星",
+     "スター",
+     "グリッター",
+     "ラメ"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-097",
+   "name": "ビンテージカー アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5888,
+     "rot": 2
+    },
+    {
+     "photo": 5889,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "黒",
+     "水色",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "クラシックカー",
+     "ミント"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-098",
+   "name": "Coiffure Dames NICE アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5890,
+     "rot": 3
+    },
+    {
+     "photo": 5891,
+     "rot": 1
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "黄",
+     "赤"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "Coiffure Dames",
+     "NICE",
+     "美容室",
+     "港町"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-099",
+   "name": "ARMES DE CAMBRAI / CARDON メダル",
+   "views": [
+    {
+     "photo": 5892,
+     "rot": 2
+    },
+    {
+     "photo": 5893,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "CARDON",
+     "CAMBRAI",
+     "メダル",
+     "紋章"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-100",
+   "name": "Tarra 黒いオーバル アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5896
+    },
+    {
+     "photo": 5897
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "黒",
+     "白",
+     "赤"
+    ],
+    "mood": [
+     "モード",
+     "レトロ"
+    ],
+    "words": [
+     "Tarra",
+     "オーバル"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-101",
+   "name": "サンフラワー メダイユ",
+   "views": [
+    {
+     "photo": 5898
+    },
+    {
+     "photo": 5899
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "茶",
+     "グレー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "ひまわり",
+     "メダイユ",
+     "ロザリオ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-102",
+   "name": "A1 TWIST ビスケット型 トークン",
+   "views": [
+    {
+     "photo": 5900
+    },
+    {
+     "photo": 5901
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "茶"
+    ],
+    "mood": [
+     "レトロ",
+     "ヨーロピアン"
+    ],
+    "words": [
+     "TWIST",
+     "ビスケット",
+     "トークン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-103",
+   "name": "ピンクのハート（ゴールドスタッズ）",
+   "views": [
+    {
+     "photo": 5902
+    },
+    {
+     "photo": 5903
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "樹脂",
+     "金属"
+    ],
+    "color": [
+     "ピンク",
+     "ゴールド"
+    ],
+    "mood": [
+     "ガーリー",
+     "平成ギャル"
+    ],
+    "words": [
+     "ハート",
+     "スタッズ",
+     "ラインストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-104",
+   "name": "聖クリストフ メダイユ",
+   "views": [
+    {
+     "photo": 5904
+    },
+    {
+     "photo": 5905
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "グレー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "メダイユ",
+     "聖人",
+     "ROTOLONI",
+     "AJACCIO"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-105",
+   "name": "Ringot Au Nom de la Terre",
+   "views": [
+    {
+     "photo": 5906,
+     "rot": 1
+    },
+    {
+     "photo": 5907,
+     "rot": 3
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "プレート"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "モード"
+    ],
+    "words": [
+     "Ringot",
+     "ロゴ",
+     "プレート"
+    ]
+   },
+   "straighten": "none",
+   "bright": true,
+   "sr": 90
+  },
+  {
+   "id": "ch-106",
+   "name": "ゴールドのサン・スパイラル",
+   "views": [
+    {
+     "photo": 5908
+    },
+    {
+     "photo": 5909
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "ゴールド"
+    ],
+    "mood": [
+     "モード",
+     "ガーリー"
+    ],
+    "words": [
+     "太陽",
+     "サン",
+     "スパイラル"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-107",
+   "name": "イニシャル「M」（レッド×シルバー）",
+   "views": [
+    {
+     "photo": 5910
+    },
+    {
+     "photo": 5911
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属",
+     "エナメル"
+    ],
+    "color": [
+     "赤",
+     "シルバー"
+    ],
+    "mood": [
+     "ポップ",
+     "モード"
+    ],
+    "words": [
+     "イニシャル",
+     "M",
+     "アルファベット"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-108",
+   "name": "パールとルビーのクロス",
+   "views": [
+    {
+     "photo": 5912
+    },
+    {
+     "photo": 5913
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属",
+     "パール"
+    ],
+    "color": [
+     "ピンク",
+     "ゴールド"
+    ],
+    "mood": [
+     "ガーリー",
+     "ヨーロピアン"
+    ],
+    "words": [
+     "クロス",
+     "十字架",
+     "パール"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-109",
+   "name": "コイルストラップのビューアー",
+   "views": [
+    {
+     "photo": 5914,
+     "rot": 2
+    },
+    {
+     "photo": 5916,
+     "rot": 2
+    },
+    {
+     "photo": 5915,
+     "rot": 2
+    },
+    {
+     "photo": 5917,
+     "rot": 2
+    }
+   ],
+   "labels": [
+    "表",
+    "右",
+    "裏",
+    "左"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック",
+     "金属"
+    ],
+    "color": [
+     "白",
+     "黒",
+     "シルバー"
+    ],
+    "mood": [
+     "レトロ",
+     "モード"
+    ],
+    "words": [
+     "ビューアー",
+     "カメラ",
+     "コイル",
+     "スプリング"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-110",
+   "name": "V.CHESS チェッカー柄プレート",
+   "views": [
+    {
+     "photo": 5918
+    },
+    {
+     "photo": 5919
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "プレート"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "黒",
+     "白"
+    ],
+    "mood": [
+     "モード",
+     "ポップ"
+    ],
+    "words": [
+     "チェッカー",
+     "チェス",
+     "チェス柄"
+    ]
+   },
+   "straighten": "rect",
+   "bright": true
+  },
+  {
+   "id": "ch-111",
+   "name": "グリーンのサボテン",
+   "views": [
+    {
+     "photo": 5920
+    },
+    {
+     "photo": 5921
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "ラインストーン",
+     "フェルト"
+    ],
+    "color": [
+     "緑",
+     "赤"
+    ],
+    "mood": [
+     "ポップ",
+     "ガーリー"
+    ],
+    "words": [
+     "サボテン",
+     "カクタス",
+     "ラインストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true,
+   "main": 0
+  },
+  {
+   "id": "ch-112",
+   "name": "ビア樽 メダル",
+   "views": [
+    {
+     "photo": 5922
+    },
+    {
+     "photo": 5923
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "茶",
+     "グレー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "レトロ"
+    ],
+    "words": [
+     "樽",
+     "バレル",
+     "Kronenbourg"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-113",
+   "name": "バッグス・バニー",
+   "views": [
+    {
+     "photo": 5924
+    },
+    {
+     "photo": 5925
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "おもちゃ",
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "グレー",
+     "オレンジ"
+    ],
+    "mood": [
+     "アメリカン",
+     "ポップ"
+    ],
+    "words": [
+     "バッグスバニー",
+     "うさぎ",
+     "キャラクター",
+     "にんじん"
+    ]
+   },
+   "straighten": "none",
+   "bright": true
+  },
+  {
+   "id": "ch-114",
+   "name": "HIGH TIDE / HOME ワッペン",
+   "views": [
+    {
+     "photo": 5926
+    },
+    {
+     "photo": 5927
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "布"
+    ],
+    "color": [
+     "黒",
+     "オレンジ",
+     "青"
+    ],
+    "mood": [
+     "アメリカン",
+     "ポップ"
+    ],
+    "words": [
+     "ワッペン",
+     "パッチ",
+     "HIGH TIDE",
+     "HOME"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-115",
+   "name": "CAPRICE DES DIEUX / DDR アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5928,
+     "rot": 1
+    },
+    {
+     "photo": 5929,
+     "rot": 3
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "青",
+     "黄",
+     "黒",
+     "赤"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "CAPRICE DES DIEUX",
+     "チーズ",
+     "DDR",
+     "国旗"
+    ]
+   },
+   "straighten": "none",
+   "bright": true,
+   "sr": 90
+  },
+  {
+   "id": "ch-116",
+   "name": "scarp CAFÉ PUR 缶",
+   "views": [
+    {
+     "photo": 5930
+    },
+    {
+     "photo": 5931
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "赤",
+     "白",
+     "ゴールド"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "scarp",
+     "CAFÉ PUR",
+     "コーヒー",
+     "缶"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-117",
+   "name": "BELGIAN STRONG BLOND 王冠",
+   "views": [
+    {
+     "photo": 5932
+    },
+    {
+     "photo": 5933
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "王冠"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "白",
+     "赤",
+     "シルバー"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "ポップ"
+    ],
+    "words": [
+     "ビール",
+     "ベルギー",
+     "王冠",
+     "D"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-118",
+   "name": "レコード盤（RÉGLISSE LORETTE）",
+   "views": [
+    {
+     "photo": 5934
+    },
+    {
+     "photo": 5935
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "黒",
+     "赤"
+    ],
+    "mood": [
+     "レトロ",
+     "モード"
+    ],
+    "words": [
+     "レコード",
+     "レコード盤",
+     "RÉGLISSE LORETTE",
+     "リコリス"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-119",
+   "name": "ブラウンのクマ（磁器）",
+   "views": [
+    {
+     "photo": 5936
+    },
+    {
+     "photo": 5937
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "磁器",
+     "陶器"
+    ],
+    "color": [
+     "茶",
+     "白"
+    ],
+    "mood": [
+     "ヨーロピアン",
+     "ポップ"
+    ],
+    "words": [
+     "クマ",
+     "ベア",
+     "フェーヴ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-120",
+   "name": "ピンクのお花（ストーン）",
+   "views": [
+    {
+     "photo": 5938
+    },
+    {
+     "photo": 5939
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "ピンク",
+     "赤"
+    ],
+    "mood": [
+     "ガーリー",
+     "平成ギャル"
+    ],
+    "words": [
+     "お花",
+     "フラワー",
+     "ストーン"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-121",
+   "name": "BUITONI アクリルキーホルダー（B）",
+   "views": [
+    {
+     "photo": 5940
+    },
+    {
+     "photo": 5941
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "透明",
+     "赤",
+     "白"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "BUITONI",
+     "トマト缶",
+     "イニシャル"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-122",
+   "name": "クレディ・ミュチュエル 丸アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5942
+    },
+    {
+     "photo": 5943
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "緑",
+     "赤",
+     "透明"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "クレディミュチュエル",
+     "MAINE-ANJOU",
+     "丸"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-123",
+   "name": "Corona Cero 王冠",
+   "views": [
+    {
+     "photo": 5944
+    },
+    {
+     "photo": 5945
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "王冠"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "青",
+     "シルバー"
+    ],
+    "mood": [
+     "アメリカン",
+     "ポップ"
+    ],
+    "words": [
+     "コロナ",
+     "ビール",
+     "王冠",
+     "キャップ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-124",
+   "name": "シルバーのハートワイヤー",
+   "views": [
+    {
+     "photo": 5946
+    },
+    {
+     "photo": 5947
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー"
+    ],
+    "mood": [
+     "ガーリー",
+     "モード"
+    ],
+    "words": [
+     "ハート",
+     "ワイヤー"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-125",
+   "name": "PROPHYL-TEX / SOYEZ PRUDENT メダル",
+   "views": [
+    {
+     "photo": 5948
+    },
+    {
+     "photo": 5949
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "メダル"
+    ],
+    "material": [
+     "金属"
+    ],
+    "color": [
+     "シルバー",
+     "グレー"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "塔",
+     "タワー",
+     "PROPHYL-TEX",
+     "SOYEZ PRUDENT"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-126",
+   "name": "ネオンオレンジのハート",
+   "views": [
+    {
+     "photo": 5950
+    },
+    {
+     "photo": 5951
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "オレンジ"
+    ],
+    "mood": [
+     "ポップ",
+     "平成ギャル"
+    ],
+    "words": [
+     "ハート",
+     "ネオン",
+     "蛍光"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-127",
+   "name": "SAFRAN L'ETOILE アクリルキーホルダー",
+   "views": [
+    {
+     "photo": 5952
+    },
+    {
+     "photo": 5953
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "アクリル"
+    ],
+    "color": [
+     "黄",
+     "青",
+     "透明"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "SAFRAN",
+     "サフラン",
+     "スター"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-128",
+   "name": "LIMPIDOL ça colle トライアングル",
+   "views": [
+    {
+     "photo": 5954
+    },
+    {
+     "photo": 5955
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "キーホルダー"
+    ],
+    "material": [
+     "プラスチック",
+     "レザー"
+    ],
+    "color": [
+     "黒",
+     "白",
+     "茶"
+    ],
+    "mood": [
+     "フレンチ",
+     "レトロ"
+    ],
+    "words": [
+     "LIMPIDOL",
+     "接着剤",
+     "ça colle",
+     "三角"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-129",
+   "name": "ZORRO タンブラー",
+   "views": [
+    {
+     "photo": 5956
+    },
+    {
+     "photo": 5957
+    }
+   ],
+   "labels": [
+    "表",
+    "裏"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック",
+     "金属"
+    ],
+    "color": [
+     "ゴールド",
+     "白"
+    ],
+    "mood": [
+     "レトロ",
+     "アメリカン"
+    ],
+    "words": [
+     "ZORRO",
+     "ゾロ",
+     "タンブラー",
+     "カップ"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
+  },
+  {
+   "id": "ch-130",
+   "name": "Martini ミニチュア ヨーグルトカップ",
+   "views": [
+    {
+     "photo": 5961
+    },
+    {
+     "photo": 5960
+    }
+   ],
+   "labels": [
+    "表",
+    "右"
+   ],
+   "tags": {
+    "genre": [
+     "チャーム"
+    ],
+    "material": [
+     "プラスチック"
+    ],
+    "color": [
+     "ピンク",
+     "白"
+    ],
+    "mood": [
+     "レトロ",
+     "フレンチ"
+    ],
+    "words": [
+     "ミニチュア",
+     "カップ",
+     "Marteni"
+    ]
+   },
+   "straighten": "ring",
+   "bright": true
   }
  ],
  "unlisted": [
@@ -1575,6 +5345,39 @@
       993,
       2311
      ]
+    }
+   ]
+  },
+  {
+   "id": "new-5840",
+   "name": "黒いゴム栓",
+   "reason": "12/22: 1枚だけで裏面の写真なし（片面のみは載せない）",
+   "views": [
+    {
+     "photo": 5840
+    }
+   ]
+  },
+  {
+   "id": "new-5874",
+   "name": "グリッターのスノードーム",
+   "reason": "12/22: 透明で背景と同化し、切り抜けないため（ガラス・アクリルは白い紙の上だと抜けにくい。色のある紙の上で撮り直し）",
+   "views": [
+    {
+     "photo": 5874
+    },
+    {
+     "photo": 5875
+    }
+   ]
+  },
+  {
+   "id": "new-5959",
+   "name": "Martini ミニチュア（ブレ）",
+   "reason": "12/22: ピンボケのため不使用（5960・5961を使用）",
+   "views": [
+    {
+     "photo": 5959
     }
    ]
   }

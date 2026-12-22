@@ -42,27 +42,48 @@ def cutout(n):
     return o
 
 
+def recut(n, x0, x1):
+    """メジャーに引っ張られて切り抜けない写真用: 横方向 x0〜x1 だけを切り出して rembg にかけ、元の大きさに貼り戻す。"""
+    from rembg import remove, new_session
+    im = Image.open(f"{PX}/IMG_{n}.png").convert("RGB"); w, h = im.size
+    cut = remove(im.crop((x0, 0, x1, h)), session=new_session("isnet-general-use"))
+    full = Image.new("RGBA", (w, h), (0, 0, 0, 0)); full.paste(cut, (x0, 0)); full.save(f"{RB}/{n}.png")
+
+
 def pxmm(n):
     """写真に写るメジャーの目盛り（1mm）の周期から px/mm を測る（横長=上辺、縦長=左辺のメジャー）。"""
     c = f"{WORK}/pxmm.json"; cache = json.load(open(c)) if os.path.exists(c) else {}
     if str(n) in cache: return cache[str(n)]
     im = np.asarray(Image.open(f"{PX}/IMG_{n}.png").convert("L")).astype(np.float32); h, w = im.shape
-    strip = im[0:700, :] if w > h else im[:, 0:600].T
-    best = None
-    for rr in range(0, strip.shape[0] - 12, 6):
-        band = strip[rr:rr + 12].mean(0); band = band - cv2.GaussianBlur(band[:, None], (0, 0), 20)[:, 0]
-        L = len(band); ac = np.correlate(band, band, "full")[L - 1:]; ac /= max(ac[0], 1e-6)
-        seg = ac[7:45]; mx = float(seg.max()); cand = [i + 7 for i in range(1, len(seg) - 1) if seg[i] >= 0.88 * mx and seg[i] >= seg[i - 1] and seg[i] >= seg[i + 1]]
-        l1 = cand[0] if cand else int(np.argmax(seg)) + 7; s = float(ac[l1])
-        if l1 * 10 + 12 < L and ac[l1 * 10 - 6:l1 * 10 + 7].max() > 0.15 and (best is None or s > best[0]): best = (s, l1, ac)
+    def scan(sides, smin=0.0):
+        best = None
+        for side, strip in sides:
+            for rr in range(0, strip.shape[0] - 12, 6):
+                band = strip[rr:rr + 12].mean(0); band = band - cv2.GaussianBlur(band[:, None], (0, 0), 20)[:, 0]
+                L = len(band); ac = np.correlate(band, band, "full")[L - 1:]; ac /= max(ac[0], 1e-6)
+                seg = ac[7:45]; mx = float(seg.max()); cand = [i + 7 for i in range(1, len(seg) - 1) if seg[i] >= 0.88 * mx and seg[i] >= seg[i - 1] and seg[i] >= seg[i + 1]]
+                l1 = cand[0] if cand else int(np.argmax(seg)) + 7; s = float(ac[l1])
+                if s >= smin and l1 * 10 + 12 < L and ac[l1 * 10 - 6:l1 * 10 + 7].max() > 0.15 and (best is None or s > best[0]): best = (s, l1, ac, side)
+        return best
+    if w > h: best = scan([("T", im[0:700, :])])
+    else:
+        best = scan([("L", im[:, 0:600].T), ("R", im[:, w - 600:].T)])
+        if best is None:   # メジャーが端でなく中ほどにある写真（強い周期だけ採用）
+            best = scan([("R" if x0 + 300 > w / 2 else "L", im[:, x0:x0 + 600].T) for x0 in range(200, w - 600, 200)], 0.7)
     if not best: raise SystemExit(f"IMG_{n}: メジャーの目盛りを検出できません（メジャーを写真の端にまっすぐ入れてください）")
-    s, l1, ac = best
+    s, l1, ac, side = best
+    sc = f"{WORK}/side.json"; sd = json.load(open(sc)) if os.path.exists(sc) else {}; sd[str(n)] = side; json.dump(sd, open(sc, "w"))
     def peak(c0, r=7):
         i = c0 - r + int(np.argmax(ac[c0 - r:c0 + r + 1])); y0, y1, y2 = ac[i - 1], ac[i], ac[i + 1]
         return i + 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2 + 1e-9)
     p10 = peak(l1 * 10); v = p10 / 10
     if p10 * 2 + 12 < len(ac) and ac[int(round(peak(int(p10 * 2), 10)))] > 0.1: v = peak(int(p10 * 2), 10) / 20
     cache[str(n)] = round(float(v), 2); json.dump(cache, open(c, "w")); return cache[str(n)]
+
+
+def tape_side(n):
+    pxmm(n); sc = f"{WORK}/side.json"
+    return (json.load(open(sc)) if os.path.exists(sc) else {}).get(str(n), "L")
 
 
 # ---------- 切り出し ----------
@@ -76,7 +97,7 @@ def objects(n, join=31):
     for i in range(1, k):
         x, y, bw, bh, ar = st[i]
         if ar < 1500 or x <= 2 or y <= 2 or x + bw >= w - 2 or y + bh >= h - 2: continue
-        if (w > h and y < 420) or (w < h and x < 600): continue   # メジャー（横長=上辺、縦長=左辺）は除外
+        if (w > h and y < 420) or (w < h and ((tape_side(n) == "R" and x + bw > w - 600) or (tape_side(n) != "R" and x < 600))): continue   # メジャー（横長=上辺、縦長=左辺 or 右辺）は除外
         ok[lb == i] = 1
     q = 4; small = cv2.resize(ok, (w // q, h // q), interpolation=cv2.INTER_NEAREST)
     r = max(1, join // q); d = cv2.dilate(small, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r * 2 + 1, r * 2 + 1)))
@@ -120,6 +141,10 @@ def view_image(v):
     if len(bg) > 1000:
         gain = np.minimum(2.0, 236.0 / np.maximum(np.median(bg, 0), 1)); a[..., :3] = np.clip(a[..., :3].astype(np.float32) * gain, 0, 255).astype(np.uint8)
     a[..., 3] = np.where(m > 0, a[..., 3], 0).astype(np.uint8)
+    if v.get("bright"):   # 明るく・鮮やかに（kento 12/22。新規分のみ manifest の "bright": true）
+        f = a[..., :3].astype(np.float32) / 255.0; f = np.power(f, 0.86)
+        g = f.mean(-1, keepdims=True); f = np.clip(g + (f - g) * 1.28, 0, 1)
+        f = np.clip((f - 0.5) * 1.06 + 0.5, 0, 1); a[..., :3] = (f * 255).astype(np.uint8)
     ys, xs = np.nonzero(m); pad = 20; a = a[max(0, ys.min() - pad):ys.max() + pad, max(0, xs.min() - pad):xs.max() + pad]; m = (a[..., 3] > 140).astype(np.uint8)
     rot = v.get("rot", 1 if w > h else 0)   # 反時計回り90°の回数。既定: 横長写真=丸カンが右→1、縦長写真=丸カンが上→0
     a = np.rot90(a, rot).copy(); m = np.rot90(m, rot).copy()
@@ -129,7 +154,7 @@ def view_image(v):
 def build_charm(e):
     views = []
     for v in e["views"]:
-        a, m, p = view_image(v)
+        a, m, p = view_image(dict(v, bright=e.get("bright")))
         if e.get("straighten", "ring") != "none": a, m = straighten(a, m, e.get("straighten", "ring"))
         ys, xs = np.nonzero(m); views.append((a, m, p, (xs.min(), xs.max() + 1, ys.min(), ys.max() + 1)))
     # 面ごとに撮影距離が違うので、実寸(mm)を基準に同じ縮尺へそろえる
@@ -189,6 +214,33 @@ def save_webp(arr, path, maxside, q=92):
     im.save(path, quality=q, method=6)
 
 
+def _one(e):
+    try:
+            cs, out, base = build_charm(e); cid = e["id"]
+            for k, c in enumerate(cs): save_webp(c, f"{ROOT}/buffet/charms/views/{cid}-{k + 1}.webp", 1100)
+            fi = 0; bi = e.get("back", len(out) - 1)
+            # 一覧（トップページ）で最初に見せる面は、よりカラフル（彩度が高い）な方。manifest の "main": 0|1 で固定も可
+            sa = lambda i: colorful(out[i][0], out[i][1])
+            main = e.get("main", "auto")
+            main_i, other_i = (fi, bi) if main == 0 or (main == "auto" and sa(fi) >= sa(bi) * 0.9) else (bi, fi)
+            def tight(i):
+                a, m, b = out[i]; return a[b[2]:b[3], b[0]:b[1]]
+            save_webp(tight(main_i), f"{ROOT}/buffet/charms/{cid}.webp", 420, 90); save_webp(tight(other_i), f"{ROOT}/buffet/charms/{cid}-b.webp", 420, 90)
+            b0 = out[fi][2]; fm = dict(w=round((b0[1] - b0[0]) / base, 1), h=round((b0[3] - b0[2]) / base, 1))
+            m0 = out[fi][1]; ww = cv2.GaussianBlur(m0.sum(1).astype(np.float32)[:, None], (0, 0), 3)[:, 0]; idx = np.nonzero(ww >= 0.5 * ww.max())[0]
+            hb = round((idx.max() - idx.min() + 1) / base, 1)
+            mm = dict(w=fm["w"], h=fm["h"] if e.get("bodyh") == "full" else hb)
+            if e.get("depth") == "w": mm["d"] = fm["w"]
+            elif isinstance(e.get("depth"), (int, float)): mm["d"] = e["depth"]
+            vmm = dict(w=round(cs[0].shape[1] / base, 1), h=round(cs[0].shape[0] / base, 1))
+            it = dict(id=cid, name=e["name"], file=f"buffet/charms/{cid}.webp", back=f"buffet/charms/{cid}-b.webp", scale=round(max(fm["w"], fm["h"]) / 40, 2),
+                      mm=mm, fmm=fm, thick=e.get("thick", 0.07), tags=e["tags"], views=[dict(img=f"buffet/charms/views/{cid}-{k + 1}.webp", label=l) for k, l in enumerate(e["labels"])], vmm=vmm)
+            if e.get("sr"): it["sr"] = e["sr"]      # 一覧・ビューアでの表示回転（横文字を読みやすく）。トレイ・ベース上は常に丸カンが上
+            print("ok", cid, e["name"], mm, fm, flush=True); return cid, it
+    except SystemExit as ex:
+        print("NG", e["id"], e["name"], ex, flush=True); return e["id"], None
+
+
 def build_all(only=None):
     man = json.load(open(MANIFEST, encoding="utf-8")); src = re.search(r"window\.CHARMIX_CHARMS", open(f"{ROOT}/buffet/charms.js", encoding="utf-8").read())
     hdr = open(f"{ROOT}/buffet/charms.js", encoding="utf-8").read().split("window.CHARMIX_CHARMS")[0]
@@ -197,32 +249,16 @@ def build_all(only=None):
         old = {i["id"]: i for i in json.loads(re.search(r"CHARMIX_CHARMS = (\[.*\]);", open(f"{ROOT}/buffet/charms.js", encoding="utf-8").read(), re.S).group(1))}
     else: shutil.rmtree(f"{ROOT}/buffet/charms", ignore_errors=True)
     os.makedirs(f"{ROOT}/buffet/charms/views", exist_ok=True)
+    todo = []
     for e in man["charms"]:
         if only and e["id"] not in only:
-            if e["id"] in old: items.append(old[e["id"]])
+            if e["id"] in old: items.append(("keep", old[e["id"]]))
             continue
         if len(e["views"]) < 2: print("skip（片面のみ・載せません）:", e["id"], e["name"]); continue
-        cs, out, base = build_charm(e); cid = e["id"]
-        for k, c in enumerate(cs): save_webp(c, f"{ROOT}/buffet/charms/views/{cid}-{k + 1}.webp", 1100)
-        fi = 0; bi = e.get("back", len(out) - 1)
-        # 一覧（トップページ）で最初に見せる面は、よりカラフル（彩度が高い）な方。manifest の "main": 0|1 で固定も可
-        sa = lambda i: colorful(out[i][0], out[i][1])
-        main = e.get("main", "auto")
-        main_i, other_i = (fi, bi) if main == 0 or (main == "auto" and sa(fi) >= sa(bi) * 0.9) else (bi, fi)
-        def tight(i):
-            a, m, b = out[i]; return a[b[2]:b[3], b[0]:b[1]]
-        save_webp(tight(main_i), f"{ROOT}/buffet/charms/{cid}.webp", 420, 90); save_webp(tight(other_i), f"{ROOT}/buffet/charms/{cid}-b.webp", 420, 90)
-        b0 = out[fi][2]; fm = dict(w=round((b0[1] - b0[0]) / base, 1), h=round((b0[3] - b0[2]) / base, 1))
-        m0 = out[fi][1]; ww = cv2.GaussianBlur(m0.sum(1).astype(np.float32)[:, None], (0, 0), 3)[:, 0]; idx = np.nonzero(ww >= 0.5 * ww.max())[0]
-        hb = round((idx.max() - idx.min() + 1) / base, 1)
-        mm = dict(w=fm["w"], h=fm["h"] if e.get("bodyh") == "full" else hb)
-        if e.get("depth") == "w": mm["d"] = fm["w"]
-        elif isinstance(e.get("depth"), (int, float)): mm["d"] = e["depth"]
-        vmm = dict(w=round(cs[0].shape[1] / base, 1), h=round(cs[0].shape[0] / base, 1))
-        it = dict(id=cid, name=e["name"], file=f"buffet/charms/{cid}.webp", back=f"buffet/charms/{cid}-b.webp", scale=round(max(fm["w"], fm["h"]) / 40, 2),
-                  mm=mm, fmm=fm, thick=e.get("thick", 0.07), tags=e["tags"], views=[dict(img=f"buffet/charms/views/{cid}-{k + 1}.webp", label=l) for k, l in enumerate(e["labels"])], vmm=vmm)
-        if e.get("sr"): it["sr"] = e["sr"]      # 一覧・ビューアでの表示回転（横文字を読みやすく）。トレイ・ベース上は常に丸カンが上
-        items.append(it); print("ok", cid, e["name"], mm, fm)
+        items.append(("new", e["id"])); todo.append(e)
+    from multiprocessing import Pool
+    with Pool(int(os.environ.get("CHARM_JOBS", "4"))) as pool: res = dict(pool.imap_unordered(_one, todo))
+    items = [x if k == "keep" else res[x] for k, x in items if k == "keep" or res.get(x)]
     open(f"{ROOT}/buffet/charms.js", "w", encoding="utf-8").write(hdr + "window.CHARMIX_CHARMS = " + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n")
     json.dump({i["id"]: 1 for i in items}, open(f"{ROOT}/buffet/stock-default.json", "w"), indent=1); open(f"{ROOT}/buffet/stock-default.json", "a").write("\n")
     open(f"{ROOT}/buffet/charms/.gitkeep", "w").close()
@@ -230,13 +266,15 @@ def build_all(only=None):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["prep", "items", "build", "report"]); ap.add_argument("--src", default="/mnt/user-data/uploads/Downloads")
-    ap.add_argument("--photo", type=int); ap.add_argument("--only", nargs="*"); ap.add_argument("--photos", nargs="*", type=int)
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["prep", "items", "build", "report", "recut"]); ap.add_argument("--src", default="/mnt/user-data/uploads/Downloads")
+    ap.add_argument("--photo", type=int); ap.add_argument("--only", nargs="*"); ap.add_argument("--photos", nargs="*", type=int); ap.add_argument("--x0", type=int, default=0); ap.add_argument("--x1", type=int, default=3024)
     A = ap.parse_args()
     if A.cmd == "prep":
         ph = A.photos or sorted({v["photo"] for e in json.load(open(MANIFEST))["charms"] for v in e["views"]})
         for n in ph: to_png(n, A.src); cutout(n); print(n, "px/mm", pxmm(n), flush=True)
     elif A.cmd == "items":
         for k, o in enumerate(objects(A.photo)): print(k, "cx,cy=", round(o["cx"]), round(o["cy"]), "area", o["area"])
+    elif A.cmd == "recut":
+        for n in A.photos: recut(n, A.x0, A.x1); print("recut", n, flush=True)
     elif A.cmd == "report": report(A.src)
     else: build_all(A.only)
