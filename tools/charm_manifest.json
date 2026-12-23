@@ -53,48 +53,6 @@
    "depth": "w"
   },
   {
-   "id": "ch-002",
-   "name": "NAUSICAA アクリルキーホルダー",
-   "views": [
-    {
-     "photo": 5628
-    },
-    {
-     "photo": 5627
-    }
-   ],
-   "labels": [
-    "表",
-    "裏"
-   ],
-   "tags": {
-    "genre": [
-     "キーホルダー"
-    ],
-    "material": [
-     "アクリル"
-    ],
-    "color": [
-     "青",
-     "白",
-     "透明"
-    ],
-    "mood": [
-     "フレンチ",
-     "レトロ"
-    ],
-    "words": [
-     "水族館",
-     "ナウシカ",
-     "魚",
-     "海",
-     "エイ",
-     "ノベルティ"
-    ]
-   },
-   "straighten": "rect"
-  },
-  {
    "id": "ch-003",
    "name": "ミニカー（Continental Airlines）",
    "views": [
@@ -5346,6 +5304,19 @@
     },
     {
      "photo": 5804
+    }
+   ]
+  },
+  {
+   "id": "del-002",
+   "name": "NAUSICAA アクリルキーホルダー",
+   "reason": "kento 12/23: 削除",
+   "views": [
+    {
+     "photo": 5628
+    },
+    {
+     "photo": 5627
     }
    ]
   }
