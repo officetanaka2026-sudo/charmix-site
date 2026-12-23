@@ -14,5 +14,5 @@ window.CHARMIX_EVENTS = [
 ];
 
 window.CHARMIX_INFO = {
-  contact: "mailto:spmdrk0118@gmail.com", // 問い合わせ先
+  contact: "mailto:officetanaka2026@gmail.com", // 問い合わせ先
 };

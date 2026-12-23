@@ -68,7 +68,7 @@
   }).join("") || '<li class="soon"><span class="place">次回の出店は決まり次第、このページでお知らせします。</span></li>';
 
   // contact
-  var mail = (info.contact || "mailto:spmdrk0118@gmail.com").replace(/^mailto:/, "");
+  var mail = (info.contact || "mailto:officetanaka2026@gmail.com").replace(/^mailto:/, "");
   document.querySelectorAll(".js-contact").forEach(function (a) {
     a.href = "mailto:" + mail;
     a.addEventListener("click", function (e) {   // 押すとメールアドレスを表示（コピーもできる）

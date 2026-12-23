@@ -8,5 +8,5 @@ window.CHARMIX_BUFFET = {
     { id: "carabiner-s", name: "CARABINER S", ja: "キーチェーン カラビナ（小）", price: 1100, capacity: 8 },
     { id: "carabiner-l", name: "CARABINER L", ja: "キーチェーン カラビナ（大）", price: 1100, capacity: 8 }
   ],
-  contact: "mailto:spmdrk0118@gmail.com"
+  contact: "mailto:officetanaka2026@gmail.com"
 };
