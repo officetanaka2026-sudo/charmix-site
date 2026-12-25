@@ -2,19 +2,19 @@
 (function () {
   var B = window.__bf, $ = function (s) { return document.querySelector(s); };
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var INK = "#8a1c42";
+  var RED = "#96161f", PINK = "#f284b5", BUTTER = "#f0de80";
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   var uid = 0;
   function domeSVG() {
     var g = "dg" + (++uid), k = "dc" + uid;
-    return '<svg viewBox="0 0 600 332"><defs><linearGradient id="' + g + '"><stop offset="0" stop-color="#8f979c"/><stop offset=".16" stop-color="#f7fafb"/><stop offset=".34" stop-color="#c4cbd0"/><stop offset=".62" stop-color="#eef2f4"/><stop offset=".86" stop-color="#9aa3a9"/><stop offset="1" stop-color="#6f787e"/></linearGradient><clipPath id="' + k + '"><path d="M22 306C22 140 146 52 300 52s278 88 278 254z"/></clipPath></defs><circle cx="300" cy="26" r="21" fill="url(#' + g + ')" stroke="' + INK + '" stroke-width="6"/><path d="M22 306C22 140 146 52 300 52s278 88 278 254z" fill="url(#' + g + ')" stroke="' + INK + '" stroke-width="7"/><g clip-path="url(#' + k + ')"><path d="M92 300C96 186 150 108 232 82c-62 50-92 122-94 218z" fill="#fff" opacity=".85"/><path d="M470 300c0-90-30-160-84-204 90 30 136 104 140 204z" fill="#5f6a72" opacity=".3"/></g><rect x="4" y="300" width="592" height="27" rx="13" fill="url(#' + g + ')" stroke="' + INK + '" stroke-width="7"/></svg>';
+    return '<svg viewBox="0 0 600 332"><defs><linearGradient id="' + g + '"><stop offset="0" stop-color="#8d9094"/><stop offset=".1" stop-color="#e9ebec"/><stop offset=".22" stop-color="#ffffff"/><stop offset=".36" stop-color="#b9bdc1"/><stop offset=".6" stop-color="#eceeef"/><stop offset=".84" stop-color="#a4a8ad"/><stop offset=".95" stop-color="#d9dcde"/><stop offset="1" stop-color="#8d9094"/></linearGradient><linearGradient id="' + k + '" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#4b4f55" stop-opacity=".28"/></linearGradient></defs><circle cx="300" cy="26" r="20" fill="url(#' + g + ')"/><rect x="291" y="42" width="18" height="14" fill="#9a9ea3"/><path d="M22 308C22 140 146 52 300 52s278 88 278 256z" fill="url(#' + g + ')"/><path d="M22 308C22 140 146 52 300 52s278 88 278 256z" fill="url(#' + k + ')"/><rect x="4" y="304" width="592" height="20" rx="10" fill="url(#' + g + ')"/></svg>';
   }
 
   // ===== 入口：ふたが開いて、チャームが飛び出す =====
   var enter = $("#enter"), pile = $("#pile"), plate = $("#plate"), opened = false, phys = null, timer = 0;
   $("#dome").innerHTML = domeSVG();
-  plate.innerHTML = '<svg viewBox="0 0 700 92"><ellipse cx="350" cy="40" rx="345" ry="34" fill="#dfe5e8" stroke="' + INK + '" stroke-width="7"/><ellipse cx="350" cy="35" rx="285" ry="20" fill="#aab4ba"/><path d="M8 48c40 40 200 40 342 40s302 0 342-40c-60 26-200 28-342 28S70 74 8 48z" fill="#8b959b" stroke="' + INK + '" stroke-width="6"/></svg>';
+  plate.innerHTML = '<svg viewBox="0 0 700 80"><defs><linearGradient id="pl"><stop offset="0" stop-color="#a4a8ad"/><stop offset=".25" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3c7ca"/><stop offset=".78" stop-color="#f4f5f5"/><stop offset="1" stop-color="#9a9ea3"/></linearGradient></defs><path d="M2 40c30 34 200 38 348 38s318-4 348-38z" fill="#85898e"/><ellipse cx="350" cy="38" rx="348" ry="34" fill="url(#pl)"/><ellipse cx="350" cy="35" rx="286" ry="21" fill="#aeb2b6"/><ellipse cx="350" cy="38" rx="280" ry="18" fill="#c9ccd0"/></svg>';
   var STARS = ["018", "052", "066", "126", "067", "119", "111", "072", "096", "103", "045", "117", "062", "048", "004", "123", "120", "118", "027", "129", "010", "024", "110", "114", "090", "128", "077", "034"];
   function startPile() {
     var M = window.Matter; if (!M) return null;
@@ -79,20 +79,19 @@
 
   // ===== 完成カード =====
   var foil = $("#foil"), cardBlob = null;
-  function star(c, x, y, r) { c.beginPath(); for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, q = i % 2 ? r * .26 : r; c.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } c.closePath(); c.fill(); c.stroke(); }
+  var STAR = [[37.6, 1.6], [52.2, 27.6], [67.3, 13.9], [66.1, 34.3], [92.8, 30.6], [72.4, 48.3], [84.7, 59.7], [68.3, 63.1], [78.2, 91.3], [55.6, 71.8], [45.8, 91.8], [40.3, 70.3], [14.9, 84.2], [29.5, 59.3], [12.1, 52.9], [28.3, 43.9], [13.4, 23.8], [37.3, 31.4]];   // next.css の --star と同じ形
   function makeCard() {
     var W = 1000, H = 1400, cv = el("canvas"), c = cv.getContext("2d"); cv.width = W; cv.height = H;
-    var g = c.createConicGradient ? c.createConicGradient(.6, W * .42, H * .46) : c.createLinearGradient(0, 0, W, H);
-    ["#ffb3d1", "#fff0a3", "#c8f0dd", "#bfe0ff", "#d6c8fa", "#ffb3d1"].forEach(function (x, i) { g.addColorStop(i / 5, x); });
-    c.fillStyle = g; c.fillRect(0, 0, W, H); c.save(); c.rotate(.42); c.fillStyle = "#ffffff55"; for (var i = -4; i < 14; i++) { c.fillRect(i * 170, -700, 34, 2600); c.fillRect(i * 170 + 62, -700, 10, 2600); } c.restore();
-    c.fillStyle = "#fff"; c.strokeStyle = INK; c.lineWidth = 7; c.lineJoin = "round"; [[130, 330, 62], [860, 420, 82], [150, 1010, 78], [870, 980, 54]].forEach(function (s) { star(c, s[0], s[1], s[2]); });
-    return Promise.all([document.fonts.load('90px "Shrikhand"', "Charm"), document.fonts.load('40px "Mochiy Pop One"', "世界に1本だけ")]).catch(function () {}).then(function () {
-      c.textBaseline = "alphabetic"; c.font = '400 112px "Shrikhand",serif'; c.textAlign = "center"; c.lineWidth = 14; c.strokeText("My Charm Set", W / 2, 150); c.fillStyle = "#fff0a3"; c.fillText("My Charm Set", W / 2, 150);
-      var s = B.flatSize(), k = Math.min(1060 / s.h, 900 / s.w); c.save(); c.translate((W - s.w * k) / 2, 195); c.scale(k, k);
+    c.fillStyle = PINK; c.fillRect(0, 0, W, H);
+    c.fillStyle = BUTTER; c.beginPath(); STAR.forEach(function (p) { c.lineTo(W / 2 + (p[0] - 50) * 12.4, 760 + (p[1] - 50) * 12.4); }); c.closePath(); c.fill();
+    return Promise.all([document.fonts.load('900 90px "Archivo"', "MY CHARM SET"), document.fonts.load('900 40px "Noto Sans JP"', "世界に1本だけ")]).catch(function () {}).then(function () {
+      c.fillStyle = RED; c.textAlign = "left"; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = "-5px"; if ("fontStretch" in c) c.fontStretch = "expanded";
+      c.font = '900 112px "Archivo",sans-serif'; c.fillText("MY", 56, 158); c.fillText("CHARM SET", 56, 254);
+      var s = B.flatSize(), k = Math.min(960 / s.h, 900 / s.w); c.save(); c.translate((W - s.w * k) / 2, 285); c.scale(k, k);
       return B.drawFlat(c);
     }).then(function () {
-      c.restore(); c.fillStyle = INK; c.font = '400 40px "Mochiy Pop One",sans-serif'; c.textAlign = "left"; c.fillText("世界に1本だけ", 60, H - 62); c.textAlign = "right"; c.font = '400 52px "Shrikhand",serif'; c.fillText("Charmix", W - 60, H - 60);
-      c.lineWidth = 28; c.strokeStyle = INK; c.beginPath(); if (c.roundRect) c.roundRect(0, 0, W, H, 60); else c.rect(0, 0, W, H); c.stroke();
+      c.restore(); c.fillStyle = RED; c.font = '900 36px "Noto Sans JP",sans-serif'; if ("letterSpacing" in c) c.letterSpacing = "0px"; c.textAlign = "left"; c.fillText("世界に1本だけ", 58, H - 58);
+      c.textAlign = "right"; if ("letterSpacing" in c) c.letterSpacing = "-2px"; c.font = '900 44px "Archivo",sans-serif'; c.fillText("CHARMIX", W - 56, H - 58);
       return new Promise(function (ok) { cv.toBlob(function (b) { cardBlob = b; ok(URL.createObjectURL(b)); }, "image/png"); });
     });
   }
