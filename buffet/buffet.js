@@ -3,6 +3,9 @@
   var $ = function (s) { return document.querySelector(s); };
   var yen = function (n) { return "¥" + n.toLocaleString("ja-JP"); };
   var state = { step: 1, base: null, picked: [], metal: "silver" };
+  // 見た目の差し替え用（buffet-next.html が window.CHARMIX_THEME で色を渡す。通常ページは今までの色のまま）
+  var THEME = window.CHARMIX_THEME || {}, SOFT = THEME.soft || "#F5F4F2";
+  function emit(name, detail) { document.dispatchEvent(new CustomEvent("bf:" + name, { detail: detail })); }
   var charmById = {}; CHARMS.forEach(function (c) { charmById[c.id] = c; });
   var face = {};   // face[id] = 1 なら裏を見せる（裏の写真があるチャームのみ）
 
@@ -105,6 +108,7 @@
       if (im.width && (im.complete !== false)) c.drawImage(im, r.x, r.y, r.w, r.h);
       slots.forEach(function (s, j) {
         if (opts.used && opts.used[j]) { jumpRing(c, s.bx, s.by, s.x, s.y + 5); return; }   // チャームがついている：丸カンでチェーンにつなぐ
+        if (opts.noDots) return;
         c.beginPath(); c.arc(s.bx, s.by, 4.5, 0, 7);
         c.fillStyle = opts.hot === j ? "#1A1A1A" : "rgba(255,255,255,.95)"; c.fill();
         c.lineWidth = 2; c.strokeStyle = opts.hot === j ? "#1A1A1A" : "#9A9DA4"; c.stroke();
@@ -167,9 +171,9 @@
       el.className = "bf-base " + (tall ? "is-tall" : "is-wide");
       el.innerHTML = '<canvas width="' + CW + '" height="' + CH + '"></canvas>' + (tall ? '<p class="n">' + b.name + "</p>" : ""); el.setAttribute("aria-label", b.name + " " + b.ja);
       var cv = el.querySelector("canvas"), c = cv.getContext("2d");
-      if (LAYOUT !== "c") { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH); }
+      if (LAYOUT !== "c") { c.fillStyle = THEME.card || SOFT; c.fillRect(0, 0, CW, CH); }
       var ph = new Image(); ph.onload = function () {   // 実写真（背景を切り抜いたもの）
-        if (LAYOUT !== "c") { c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, CW, CH); }
+        if (LAYOUT !== "c") { c.fillStyle = THEME.card || SOFT; c.fillRect(0, 0, CW, CH); }
         if (tall) {   // カラビナは縦置き（金具を上に）
           var k = Math.min((CH - 90) / ph.width, (CW - 120) / ph.height), w = ph.width * k, h = ph.height * k;
           c.save(); c.translate(CW / 2, CH / 2); c.rotate(Math.PI / 2); c.drawImage(ph, -w / 2, -h / 2, w, h); c.restore();
@@ -292,17 +296,17 @@
   }
   function paintBg() {
     var c = bgCanvas.getContext("2d"), hot = E.hot;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = SOFT; c.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
     c.setTransform(SC, 0, 0, SC, 0, 0);
     drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1, used: E.slotOwner.map(function (o) { return !!o; }) });
     // トレー（置き場）
     if (!NOTRAY) {
-    c.fillStyle = "#FFFFFF"; if (VERT) rr(c, W - 112, 12, 100, H - 24, 16); else rr(c, 24, TRAY_Y, W - 48, 76, 16); c.fill();
-    c.lineWidth = 2; c.strokeStyle = "#E4E1DB"; c.stroke();
+    c.fillStyle = THEME.tray || "#FFFFFF"; if (VERT) rr(c, W - 112, 12, 100, H - 24, 16); else rr(c, 24, TRAY_Y, W - 48, 76, 16); c.fill();
+    c.lineWidth = 2; c.strokeStyle = THEME.trayLine || "#E4E1DB"; c.stroke();
     wellsNow().forEach(function (w, i) {
       var on = hot && hot.t === "well" && hot.i === i;
-      c.beginPath(); c.arc(w.x, w.y, 27, 0, 7); c.fillStyle = on ? "#E6E3DD" : "#F3F1ED"; c.fill();
-      c.lineWidth = on ? 3 : 1.5; c.strokeStyle = on ? "#1A1A1A" : "#E1DED8"; c.stroke();
+      c.beginPath(); c.arc(w.x, w.y, 27, 0, 7); c.fillStyle = on ? (THEME.wellOn || "#E6E3DD") : (THEME.well || "#F3F1ED"); c.fill();
+      c.lineWidth = on ? 3 : 1.5; c.strokeStyle = on ? "#1A1A1A" : (THEME.wellLine || "#E1DED8"); c.stroke();
     });
     }
     bgTex.needsUpdate = true;
@@ -569,6 +573,7 @@
     });
     $("#fCount").textContent = n + "個";
     var em = shelf.querySelector(".bf-empty"); if (em) em.remove();
+    emit("filter", { count: n });
     if (!n) { var d = document.createElement("p"); d.className = "bf-empty"; d.textContent = "見つかりませんでした。条件を変えてみてください。"; shelf.appendChild(d); }
   }
   $("#q").addEventListener("input", function () { fQ = this.value; applyFilter(); });
@@ -609,6 +614,7 @@
     var def = baseDef(state.base), ch = E.ready ? E.slotOwner.filter(Boolean).length : 0, tr = state.picked.length - ch;
     $("#plateCount").textContent = "チェーン " + ch + "/" + def.capacity + "　トレイ " + tr + "/" + def.capacity;
     $("#next2").disabled = state.picked.length === 0;
+    emit("change", { chain: ch, tray: tr, capacity: def.capacity });
   }
   function flash(el) { el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 260 }); }
   function fly(imgEl, pt) {
@@ -829,6 +835,7 @@
     $("#sShip").textContent = yen(CFG.shipping || 0);
     $("#sTotal").textContent = yen(def.price + ch + cartTotal + (CFG.shipping || 0));
     $("#status").textContent = n ? "" : "チャームを選んでください。";
+    emit("summary");
   }
   function orderLayout() {
     return E.items.slice().sort(function (a, b) { return (a.mode === "slot" ? a.slot : 99 + a.well) - (b.mode === "slot" ? b.slot : 99 + b.well); }).map(function (it) { return { id: it.id, slot: it.mode === "slot" ? it.slot : null, face: face[it.id] ? "back" : "front" }; });
@@ -845,11 +852,23 @@
     renderer.render(scene, camera);
     var cv = renderer.domElement, k = cv.width / W, cw = VERT ? W - 120 : W, ch = VERT ? H : BASE_H;
     var o = document.createElement("canvas"); o.width = Math.round(cw * k); o.height = Math.round(ch * k);
-    var c = o.getContext("2d"); c.fillStyle = "#F5F4F2"; c.fillRect(0, 0, o.width, o.height);
+    var c = o.getContext("2d"); c.fillStyle = SOFT; c.fillRect(0, 0, o.width, o.height);
     c.drawImage(cv, 0, 0, o.width, o.height, 0, 0, o.width, o.height);
     hid.forEach(function (i) { i.g.visible = true; });
     NOTRAY = false; paintBg();
     return o;
+  }
+  // 完成カード用：背景なしの完成品（チェーンについているチャームだけ）を c に描く。大きさは E.flatSize
+  function drawFlat(c) {
+    var on = E.items.filter(function (i) { return i.mode === "slot"; }).sort(function (a, b) { return a.slot - b.slot; });
+    return Promise.all(on.map(function (i) { return loadImg(srcOf(i.id)); })).then(function (ims) {
+      drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { noDots: true, used: E.slotOwner.map(function (o) { return !!o; }) });
+      var g = slotsNow();
+      on.forEach(function (it, k) {
+        if (!ims[k]) return; var s = g[it.slot];
+        c.save(); c.translate(s.x, s.y); c.rotate(s.a0 || 0); c.drawImage(ims[k], -it.w / 2, 10, it.w, it.h); c.restore();
+      });
+    });
   }
   function snapshot() {   // いまのセットの小さな画像（カート表示用）
     try { var f = finishedCanvas(), k = 240 / f.width, t = document.createElement("canvas"); t.width = 240; t.height = Math.round(f.height * k); t.getContext("2d").drawImage(f, 0, 0, t.width, t.height); return t.toDataURL("image/jpeg", .72); } catch (e) { return ""; }
@@ -890,6 +909,7 @@
   // お客さん情報（必須）：名前・郵便番号・住所・メール・電話
   var cust = {}; try { cust = JSON.parse(sessionStorage.getItem("charmix_cust") || "{}"); } catch (e) { cust = {}; }
   function askCustomer(done) {
+    if (window.CHARMIX_PROTO) { done(null); return; }   // 試作ページ：お届け先の入力も決済もしない
     var old = document.getElementById("custModal"); if (old) old.remove();
     var m = document.createElement("div"); m.id = "custModal"; m.className = "bf-cust";
     function f(id, label, ph, type) { return '<label>' + label + '<input id="cu_' + id + '" type="' + (type || "text") + '" placeholder="' + (ph || "") + '" value="' + String(cust[id] || "").replace(/"/g, "&quot;") + '" autocomplete="' + ({ name: "name", zip: "postal-code", addr: "street-address", email: "email", tel: "tel" }[id]) + '"></label>'; }
@@ -935,6 +955,7 @@
   // 注文：Square決済（/api/checkout）。キー未設定の間はメール相談に切り替わる
   function placeOrder(sets, btn, noteEl, customer) {
     if (!sets.length) return;
+    if (window.CHARMIX_PROTO) { noteEl.textContent = "これは試作ページなので、注文はここまでです。本番ではこのあと、お届け先の入力とお支払いに進みます。"; return; }
     btn.disabled = true; noteEl.textContent = "決済ページを準備しています…";
     var payload = sets.map(function (x) { return { base: x.base, metal: x.metal, charms: x.charms, img: x.orderImg || "" }; });
     fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: customer, sets: payload }) })
@@ -1010,6 +1031,7 @@
       threeP.then(function () { if (!E.ready) initEngine(); E.attach($("#stageMount")); updateSummary(); renderTrayX(); });
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+    emit("step", { step: n, prev: prev });
   }
   document.querySelectorAll("#steps li").forEach(function (li) {
     li.style.cursor = "pointer";
@@ -1020,5 +1042,7 @@
     try { sessionStorage.removeItem("charmix_cart"); } catch (e) {} cart = []; renderCart();
     $("#step1 .bf-lead").innerHTML = "ご注文ありがとうございます。決済が完了しました。内容を確認のうえ、メールでご連絡します。";
   }
-  window.__bf = { openViewer: openViewer, state: state, E: E, face: face, geometry: geometry, finished: function () { return finishedCanvas().toDataURL("image/png"); } };
+  window.__bf = { charms: CHARMS, byId: charmById, srcOf: srcOf, soldOut: soldOut, add: pickedAdd, remove: pickedRemove, go: go, layout: orderLayout, baseDef: baseDef, yen: yen, setDockOpen: setDockOpen, isDockOpen: function () { return dockOpen; },
+    cart: function () { return cart; }, setPrice: setPrice, drawFlat: drawFlat, flatSize: function () { return { w: VERT ? W - 120 : W, h: VERT ? H : BASE_H }; },
+    openViewer: openViewer, state: state, E: E, face: face, geometry: geometry, finished: function () { return finishedCanvas().toDataURL("image/png"); } };
 })();
