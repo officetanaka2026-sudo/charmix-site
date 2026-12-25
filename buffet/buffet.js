@@ -4,7 +4,8 @@
   var yen = function (n) { return "¥" + n.toLocaleString("ja-JP"); };
   var state = { step: 1, base: null, picked: [], metal: "silver" };
   // 見た目の差し替え用（buffet-next.html が window.CHARMIX_THEME で色を渡す。通常ページは今までの色のまま）
-  var THEME = window.CHARMIX_THEME || {}, SOFT = THEME.soft || "#F5F4F2";
+  var THEME = window.CHARMIX_THEME || {}, SOFT = THEME.soft || "#F5F4F2", PAPER = null;
+  if (THEME.paper) { PAPER = new Image(); PAPER.src = THEME.paper; }
   function emit(name, detail) { document.dispatchEvent(new CustomEvent("bf:" + name, { detail: detail })); }
   var charmById = {}; CHARMS.forEach(function (c) { charmById[c.id] = c; });
   var face = {};   // face[id] = 1 なら裏を見せる（裏の写真があるチャームのみ）
@@ -297,6 +298,7 @@
   function paintBg() {
     var c = bgCanvas.getContext("2d"), hot = E.hot;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = SOFT; c.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    if (PAPER && PAPER.naturalWidth) { var pk = Math.max(bgCanvas.width / PAPER.naturalWidth, bgCanvas.height / PAPER.naturalHeight); c.drawImage(PAPER, 0, 0, PAPER.naturalWidth * pk, PAPER.naturalHeight * pk); }
     c.setTransform(SC, 0, 0, SC, 0, 0);
     drawBase(c, state.base, baseDef(state.base).capacity, state.metal, { hot: hot && hot.t === "slot" ? hot.i : -1, used: E.slotOwner.map(function (o) { return !!o; }) });
     // トレー（置き場）

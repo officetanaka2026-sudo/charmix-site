@@ -1,8 +1,8 @@
 /* チャームビュッフェの新デザイン（buffet-next.html）。buffet.css の上に重ねる。
    平らな色面・線なし・角は四角・飾りは星ひとつ。色はピンク／バター／生成り／えんじの4色 */
-.nx { --pink: #f284b5; --but: #f0de80; --bone: #ece6da; --paper: #f8f5ee; --red: #96161f; --ink: #96161f; --muted: #96161f; --line: #96161f2e; --soft: #f8f5ee;
+.nx { --pink: #f284b5; --but: #f3da86; --bone: #ece6da; --paper: #f8f5ee; --red: #96161f; --ink: #96161f; --muted: #96161f; --line: #96161f2e; --soft: #f8f5ee;
   --en: "Archivo", "Noto Sans JP", sans-serif; --ja: "Noto Sans JP", sans-serif; --fat: "Archivo", "Noto Sans JP", sans-serif; --star: polygon(37.6% 1.6%,52.2% 27.6%,67.3% 13.9%,66.1% 34.3%,92.8% 30.6%,72.4% 48.3%,84.7% 59.7%,68.3% 63.1%,78.2% 91.3%,55.6% 71.8%,45.8% 91.8%,40.3% 70.3%,14.9% 84.2%,29.5% 59.3%,12.1% 52.9%,28.3% 43.9%,13.4% 23.8%,37.3% 31.4%);
-  background: var(--bone); color: var(--ink); font-family: var(--ja); font-weight: 500; font-size: 15px; line-height: 1.7; letter-spacing: 0; }
+  background: var(--bone) url(scene/paper.webp) 0 0 / cover fixed; color: var(--ink); font-family: var(--ja); font-weight: 500; font-size: 15px; line-height: 1.7; letter-spacing: 0; }
 .nx [hidden] { display: none !important; }
 .nx button:focus-visible, .nx a:focus-visible, .nx input:focus-visible { outline: 3px solid #0f2a70; outline-offset: 3px; }
 .nx-title, .nx-h, .nx-up, .nx .logo, .nx-bar-t { font-family: var(--fat); font-weight: 900; font-stretch: 125%; letter-spacing: -.045em; line-height: .86; text-transform: uppercase; margin: 0; }
@@ -17,25 +17,27 @@
 .nx-tools .nx-btn { flex: 1 1 150px; }
 .nx-small, .nx-hint { font-size: 13px; line-height: 1.8; margin: 14px 0 0; }
 
-/* ---- 入口 ---- */
-.nx-enter { --floor: 25vh; --pw: min(46vw, 84vh); --cx: 71%; --lift: calc(var(--floor) * .42); position: fixed; inset: 0; z-index: 200; overflow: hidden; background: var(--pink); touch-action: manipulation; transition: transform .75s cubic-bezier(.7,0,.2,1); -webkit-user-select: none; user-select: none; }
-.nx-enter::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--floor); background: var(--but); }
+/* ---- 入口 ----
+   写真は「空の皿」。その上に、閉じたふた・開いたふた・本物のチャームを重ねる。
+   .nx-stage は横長の写真（1536×1024）の座標。スマホでは縦長の写真の皿に重なるよう置き直す */
+.nx-enter { position: fixed; inset: 0; z-index: 200; overflow: hidden; background: #fb84b4; touch-action: manipulation; transition: transform .75s cubic-bezier(.7,0,.2,1); -webkit-user-select: none; user-select: none; }
 .nx-enter.is-gone { transform: translateY(-101%); }
-.nx-star { position: absolute; left: var(--cx); bottom: calc(var(--lift) - var(--pw) * .06); width: calc(var(--pw) * 1.12); aspect-ratio: 1; margin-left: calc(var(--pw) * -.56); background: var(--but); clip-path: var(--star); transform: scale(.72) rotate(-14deg); transition: transform .7s cubic-bezier(.2,1.4,.4,1); }
-.is-open .nx-star { transform: none; }
-.nx-title { position: absolute; z-index: 2; pointer-events: none; left: 3.2vw; top: clamp(28px, 6vh, 60px); font-size: min(11.4vw, 24vh); color: var(--red); }
+.nx-set { --w: max(100vw, 150vh); position: absolute; width: var(--w); aspect-ratio: 3 / 2; right: 0; bottom: calc((100vh - var(--w) * 2 / 3) * .22); }
+.nx-set picture > img { display: block; width: 100%; height: 100%; }
+.nx-stage { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 2; }
+.nx-title { position: absolute; z-index: 2; pointer-events: none; left: 3.2vw; top: clamp(28px, 6vh, 60px); font-size: min(9.4vw, 21vh); color: var(--red); }
 .nx-title span { display: block; }
-.nx-price { position: absolute; z-index: 5; pointer-events: none; left: 3.6vw; top: calc(clamp(28px, 6vh, 60px) + min(11.4vw, 24vh) * 1.72 + 26px); margin: 0; font: 800 clamp(15px, 1.35vw, 20px)/1.7 var(--ja); }
-.nx-plate, .nx-dome { position: absolute; left: var(--cx); }
-.nx-plate { z-index: 1; bottom: var(--lift); width: var(--pw); transform: translateX(-50%); }
-.nx-dome { z-index: 4; bottom: calc(var(--lift) + var(--pw) * .072); width: calc(var(--pw) * .82); margin-left: calc(var(--pw) * -.41); padding: 0; cursor: pointer; transform-origin: 96% 96%; transition: transform .65s cubic-bezier(.2,1.3,.4,1); animation: nxrattle 2.4s .5s infinite; }
-.nx-dome svg, .nx-plate svg { display: block; width: 100%; height: auto; overflow: visible; }
-@keyframes nxrattle { 0%, 70%, 100% { rotate: 0deg; } 76%, 88% { rotate: -1.8deg; } 82%, 94% { rotate: 1.3deg; } }
-.is-open .nx-dome { animation: none; transform: translate(14%, -62%) rotate(30deg); z-index: 1; pointer-events: none; }
+.nx-plate { position: absolute; left: 32.8%; top: 60%; width: 54.2%; height: 32.4%; pointer-events: none; }
+.nx-dome { position: absolute; left: 37.11%; top: 35.16%; width: 45.77%; padding: 0; cursor: pointer; transform-origin: 90% 96%; animation: nxrattle 2.4s .5s infinite; transition: opacity .12s .06s, transform .3s cubic-bezier(.3,0,.6,1); }
+.nx-dome img, .nx-lid { display: block; width: 100%; height: auto; }
+@keyframes nxrattle { 0%, 70%, 100% { rotate: 0deg; } 76%, 88% { rotate: 1.5deg; } 82%, 94% { rotate: -.6deg; } }
+.nx-lid { position: absolute; left: 57.9%; top: 16.6%; width: 39.4%; opacity: 0; transform: translate(-22%, 34%) rotate(-19deg); transform-origin: 90% 90%; transition: opacity .1s, transform .75s cubic-bezier(.2,1.25,.4,1); filter: drop-shadow(18px 16px 10px #7a123a55); }
+.is-open .nx-dome { animation: none; opacity: 0; transform: translateY(-8%) rotate(7deg); pointer-events: none; }
+.is-open .nx-lid { opacity: 1; transform: none; }
 .nx-pile { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .is-open .nx-pile { pointer-events: auto; }
-.nx-pile img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; pointer-events: none; }
-.nx-cta { position: absolute; z-index: 6; left: 3.6vw; bottom: calc(var(--floor) / 2); translate: 0 50%; width: min(520px, 42vw); min-height: 96px; padding: 0 20px; background: var(--red); font: 900 clamp(20px, 2.1vw, 30px)/1.2 var(--ja); color: #fff; white-space: nowrap; transition: background .15s; }
+.nx-pile img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; pointer-events: none; filter: drop-shadow(5px 6px 3px #50102a66); }
+.nx-cta { position: absolute; z-index: 6; left: 3.6vw; bottom: 7vh; width: clamp(300px, 28vw, 460px); min-height: 96px; padding: 0 16px; background: var(--red); font: 900 clamp(20px, 1.95vw, 28px)/1.2 var(--ja); color: #fff; white-space: nowrap; box-shadow: 10px 10px 14px #7a4a1055; transition: background .15s; }
 .nx-cta:hover { background: #74101a; }
 
 /* ---- 共通の枠 ---- */
@@ -53,9 +55,9 @@
 .nx .bf-lead { color: var(--ink); margin: 14px 0 32px !important; font-size: 15px; }
 .nx .bf-group { margin-bottom: 36px; } .nx .bf-gen { display: none; }
 .nx .bf-group-keychain .bf-grow { max-width: 760px; gap: 16px; }
-.nx .bf-base { border: 0; border-radius: 0; overflow: hidden; background: var(--pink); }
-.nx .bf-base:nth-child(2) { background: var(--but); }
-.nx .bf-base canvas, .nx .bf-base:hover canvas { background: none; transition: transform .3s; }
+.nx .bf-base { border: 0; border-radius: 0; overflow: hidden; background: var(--pink) url(scene/pink.webp) center / cover; box-shadow: 10px 12px 22px #7a4a102e; }
+.nx .bf-base:nth-child(2) { background: var(--but) url(scene/butter.webp) center / cover; }
+.nx .bf-base canvas, .nx .bf-base:hover canvas { background: none; transition: transform .3s; filter: drop-shadow(12px 12px 5px #5a0f3466); }
 .nx .bf-base:hover canvas { transform: scale(1.05) rotate(-3deg); }
 .nx .bf-base .n { margin: 0; padding: 16px 16px 18px; color: var(--ink); font: 900 clamp(16px, 2.2vw, 26px)/1.2 var(--fat); font-stretch: 125%; letter-spacing: -.03em; text-align: left; }
 .nx .bf-cart { background: var(--paper); border: 0; border-radius: 0; padding: 22px 24px; }
@@ -67,7 +69,7 @@
 .nx .bf-cart .bf-btn:hover:not(:disabled) { background: #74101a; color: #fff; }
 
 /* ---- 選ぶ ---- */
-.nx .bf-table { background: var(--bone); }
+.nx .bf-table { background: var(--bone) url(scene/paper.webp) 0 0 / cover; }
 .nx .bf-bar { height: 60px; backdrop-filter: none; padding: 0 20px; }
 .nx-bar-t { font-size: 19px; line-height: 1; text-align: center; white-space: nowrap; letter-spacing: -.02em; }
 .nx .bf-back { font: 700 14px var(--ja); letter-spacing: 0; min-height: 44px; padding: 0 8px; }
@@ -97,15 +99,15 @@
 .nx-make { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 48px; align-items: start; }
 .nx-up { font-size: clamp(50px, 5.5vw, 78px); white-space: nowrap; color: var(--red); }
 .nx #step3 .bf-status { min-height: 0; margin: 0; }
-.nx #step3 .bf-stage { max-width: none; border: 0; border-radius: 0; overflow: hidden; margin-top: 24px; }
-.nx-paper { overflow: hidden; }
-.nx-rcpt { background: #fff; padding: 30px 26px 34px; font: 500 14px/2 var(--ja); font-variant-numeric: tabular-nums; }
+.nx #step3 .bf-stage { max-width: none; box-shadow: 10px 12px 22px #7a4a102e; border: 0; border-radius: 0; overflow: hidden; margin-top: 24px; }
+.nx-paper { overflow: hidden; margin: 0 -24px; padding: 0 24px 26px; }
+.nx-rcpt { background: #fffdf9; padding: 30px 26px 34px; font: 500 14px/2 var(--ja); font-variant-numeric: tabular-nums; box-shadow: 8px 10px 18px #7a4a1033; }
 .nx-rcpt.print { animation: nxprint var(--t, 1.8s) steps(var(--n, 12)) both; }
 @keyframes nxprint { from { transform: translateY(-100%); } to { transform: none; } }
 .nx-rcpt h3 { margin: 0 0 14px; font: 900 24px/1 var(--fat); font-stretch: 125%; letter-spacing: -.04em; text-transform: uppercase; } .nx-rcpt hr { border: 0; border-top: 2px solid var(--ink); margin: 10px 0; }
 .nx-rcpt p { display: flex; justify-content: space-between; gap: 12px; margin: 0; } .nx-rcpt p span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nx-rcpt .t { font-size: 26px; font-weight: 900; line-height: 1.6; } .nx-rcpt .d { text-align: right; display: block; font-size: 12px; line-height: 1; }
-.nx .bf-summary { margin: 10px 0 0; padding: 0; border: 0; max-width: none; }
+.nx .bf-summary { margin: -10px 0 0; padding: 0; border: 0; max-width: none; }
 .nx .bf-note { font-size: 14px; color: var(--ink); min-height: 0; margin: 10px 0; }
 .nx .bf-trayx { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 0; background: var(--red); color: #fff; }
 
@@ -118,11 +120,12 @@
 .nx-modal .nx-tools { width: min(380px, 100%); margin: 10px 0 0; }
 
 @media (max-width: 760px) {
-  .nx-enter { --floor: 23vh; --pw: min(92vw, 56vh); --cx: 50%; --lift: calc(var(--floor) * .72); }
+  .nx-enter { background: linear-gradient(#fb84b4 60%, #fad98c 60%); }
+  .nx-set { --w: 100vw; aspect-ratio: 2 / 3; bottom: 72px; }
+  .nx-set picture > img { -webkit-mask: linear-gradient(#0000, #000 16%, #000 90%, #0000); mask: linear-gradient(#0000, #000 16%, #000 90%, #0000); }
+  .nx-stage { left: -40.45%; top: 22.5%; width: 150%; }
   .nx-title { left: 16px; top: 26px; font-size: min(17.4vw, 14vh); }
-  .nx-price { left: 18px; top: calc(26px + min(17.4vw, 14vh) * 1.72 + 16px); font-size: 14px; }
   .nx-cta { left: 16px; right: 16px; bottom: 16px; translate: none; width: auto; min-height: 74px; font-size: min(5.7vw, 26px); }
-  .is-open .nx-dome { transform: translate(24%, -72%) rotate(26deg); }
   .nx .header { padding: 14px 18px; }
   .nx .bf-steps { gap: 22px; margin-bottom: 28px; }
   .nx .bf-group-keychain .bf-grow { gap: 10px; } .nx .bf-base .n { padding: 12px 10px 13px; }
@@ -132,7 +135,7 @@
   .nx .bf-dock.is-closed .bf-dock-t { flex: 1; }
   .nx .bf-dock .bf-btn, .nx .bf-dock-toggle { padding: 6px 14px; white-space: nowrap; min-width: 0; flex-shrink: 0; }
   .nx .bf-dock-head { gap: 8px; padding-left: 14px; padding-right: 14px; }
-  .nx .bf-dock:not(.is-closed) { background: var(--but); } .nx .bf-dock:not(.is-closed) .bf-dock-body { background: var(--paper); }
+  .nx .bf-dock:not(.is-closed) { background: var(--but); } .nx .bf-dock:not(.is-closed) .bf-dock-body { background: #e9dfd0 url(scene/paper.webp) center / cover; } .nx .bf-dock:not(.is-closed) .bf-dock-stage { background: none; }
   .nx .bf-dock:not(.is-closed) .bf-dock-head { flex-wrap: wrap; } .nx .bf-dock:not(.is-closed) .bf-dock-t { flex: 1 0 100%; font-size: 15px; }
   .nx .bf-dock:not(.is-closed) .bf-dock-t em { display: inline; margin-left: 8px; }
   .nx .bf-dock:not(.is-closed) .bf-dock-head > button { flex: 1; }

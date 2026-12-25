@@ -5,35 +5,27 @@
   var RED = "#96161f", PINK = "#f284b5", BUTTER = "#f0de80";
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  var uid = 0;
-  function domeSVG() {
-    var g = "dg" + (++uid), k = "dc" + uid;
-    return '<svg viewBox="0 0 600 332"><defs><linearGradient id="' + g + '"><stop offset="0" stop-color="#8d9094"/><stop offset=".1" stop-color="#e9ebec"/><stop offset=".22" stop-color="#ffffff"/><stop offset=".36" stop-color="#b9bdc1"/><stop offset=".6" stop-color="#eceeef"/><stop offset=".84" stop-color="#a4a8ad"/><stop offset=".95" stop-color="#d9dcde"/><stop offset="1" stop-color="#8d9094"/></linearGradient><linearGradient id="' + k + '" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#4b4f55" stop-opacity=".28"/></linearGradient></defs><circle cx="300" cy="26" r="20" fill="url(#' + g + ')"/><rect x="291" y="42" width="18" height="14" fill="#9a9ea3"/><path d="M22 308C22 140 146 52 300 52s278 88 278 256z" fill="url(#' + g + ')"/><path d="M22 308C22 140 146 52 300 52s278 88 278 256z" fill="url(#' + k + ')"/><rect x="4" y="304" width="592" height="20" rx="10" fill="url(#' + g + ')"/></svg>';
-  }
-
   // ===== 入口：ふたが開いて、チャームが飛び出す =====
   var enter = $("#enter"), pile = $("#pile"), plate = $("#plate"), opened = false, phys = null, timer = 0;
-  $("#dome").innerHTML = domeSVG();
-  plate.innerHTML = '<svg viewBox="0 0 700 80"><defs><linearGradient id="pl"><stop offset="0" stop-color="#a4a8ad"/><stop offset=".25" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3c7ca"/><stop offset=".78" stop-color="#f4f5f5"/><stop offset="1" stop-color="#9a9ea3"/></linearGradient></defs><path d="M2 40c30 34 200 38 348 38s318-4 348-38z" fill="#85898e"/><ellipse cx="350" cy="38" rx="348" ry="34" fill="url(#pl)"/><ellipse cx="350" cy="35" rx="286" ry="21" fill="#aeb2b6"/><ellipse cx="350" cy="38" rx="280" ry="18" fill="#c9ccd0"/></svg>';
   var STARS = ["018", "052", "066", "126", "067", "119", "111", "072", "096", "103", "045", "117", "062", "048", "004", "123", "120", "118", "027", "129", "010", "024", "110", "114", "090", "128", "077", "034"];
+  // お皿は斜め上からの写真なので、奥と手前の2段に分けて積む（段どうしはぶつからない）
   function startPile() {
     var M = window.Matter; if (!M) return null;
     var vw = innerWidth, vh = innerHeight, r = plate.getBoundingClientRect(), small = vw < 760;
-    var k = Math.min(r.width / 330, 2.3), en = M.Engine.create(), W = M.Bodies, fl = parseFloat(getComputedStyle(enter, "::after").height) || 40;
+    var k = r.width / 300, en = M.Engine.create(), W = M.Bodies, cx = r.left + r.width / 2;
     en.gravity.y = 1.15;
-    var st = { isStatic: true, friction: .9 };
-    M.Composite.add(en.world, [
-      W.rectangle(r.left + r.width / 2, r.top + r.height * .42 + 20, r.width * .86, 40, st),
-      W.rectangle(r.left + r.width * .03, r.top + r.height * .2, 12, 40, { isStatic: true, angle: -.5 }), W.rectangle(r.right - r.width * .03, r.top + r.height * .2, 12, 40, { isStatic: true, angle: .5 }),
-      W.rectangle(vw / 2, vh - fl * .5 + 60, vw * 3, 120, st),
-      W.rectangle(-60, vh / 2, 120, vh * 6, st), W.rectangle(vw + 60, vh / 2, 120, vh * 6, st)
-    ]);
-    var items = STARS.slice(0, small ? 17 : 28).map(function (n) { return B.byId["ch-" + n]; }).filter(function (c) { return c && c.fmm && !B.soldOut(c.id); }).map(function (c, i) {
-      var w = c.fmm.w * k, h = c.fmm.h * k, im = el("img"); im.src = c.file; im.alt = ""; im.style.width = w + "px"; im.style.height = h + "px"; pile.appendChild(im);
-      var x = r.left + r.width * (.3 + .4 * Math.random()), y = r.top - 30 - Math.random() * r.width * .16;
-      var o = { friction: .6, restitution: .28, frictionAir: .012, angle: Math.random() * 2 - 1 }, sq = Math.abs(w / h - 1) < .22;
-      var b = sq ? W.circle(x, y, (w + h) / 4 * .9, o) : W.rectangle(x, y, w * .9, h * .9, Object.assign(o, { chamfer: { radius: Math.min(w, h) * .22 } }));
-      M.Body.setVelocity(b, { x: (Math.random() - .5) * (small ? 11 : 19), y: -(small ? 13 : 15) - Math.random() * (small ? 9 : 11) }); M.Body.setAngularVelocity(b, (Math.random() - .5) * .35);
+    [.5, .84].forEach(function (d, layer) {
+      var st = { isStatic: true, friction: .95, collisionFilter: { category: 2 << layer, mask: 2 << layer } }, y = r.top + r.height * d, hw = r.width * (layer ? .33 : .37);
+      function wall(x, yy, w, h, a) { return W.rectangle(x, yy, w, h, Object.assign({ angle: a || 0 }, st)); }
+      M.Composite.add(en.world, [wall(cx, y + 20, hw * 2, 40), wall(cx - hw, y - r.height * .1, r.width * .16, 14, .75), wall(cx + hw, y - r.height * .1, r.width * .16, 14, -.75),
+        wall(vw / 2, Math.min(vh - 6, r.bottom + r.height * .16) + 60, vw * 3, 120), wall((small ? 0 : vw * .31) - 60, vh / 2, 120, vh * 6), wall(vw + 60, vh / 2, 120, vh * 6)]);
+    });
+    var items = STARS.slice(0, small ? 24 : 28).map(function (n) { return B.byId["ch-" + n]; }).filter(function (c) { return c && c.fmm && !B.soldOut(c.id); }).map(function (c, i) {
+      var layer = i % 2, w = c.fmm.w * k, h = c.fmm.h * k, im = el("img"); im.src = c.file; im.alt = ""; im.style.width = w + "px"; im.style.height = h + "px"; im.style.zIndex = layer; pile.appendChild(im);
+      var x = cx + r.width * (Math.random() - .5) * .4, y = r.top + r.height * .2 - Math.random() * r.width * .16;
+      var o = { friction: .75, restitution: .2, frictionAir: .014, angle: Math.random() * 1.4 - .7, collisionFilter: { category: 2 << layer, mask: 2 << layer } }, sq = Math.abs(w / h - 1) < .22;
+      var b = sq ? W.circle(x, y, (w + h) / 4 * .86, o) : W.rectangle(x, y, w * .86, h * .86, Object.assign(o, { chamfer: { radius: Math.min(w, h) * .22 } }));
+      M.Body.setVelocity(b, { x: (Math.random() - .5) * (small ? 5 : 9), y: -(small ? 12 : 13) - Math.random() * (small ? 8 : 9) }); M.Body.setAngularVelocity(b, (Math.random() - .5) * .25);
       M.Composite.add(en.world, b); return { im: im, b: b, w: w, h: h };
     });
     function draw() { items.forEach(function (t) { t.im.style.transform = "translate(" + (t.b.position.x - t.w / 2) + "px," + (t.b.position.y - t.h / 2) + "px) rotate(" + t.b.angle + "rad)"; }); }
@@ -80,15 +72,18 @@
   // ===== 完成カード =====
   var foil = $("#foil"), cardBlob = null;
   var STAR = [[37.6, 1.6], [52.2, 27.6], [67.3, 13.9], [66.1, 34.3], [92.8, 30.6], [72.4, 48.3], [84.7, 59.7], [68.3, 63.1], [78.2, 91.3], [55.6, 71.8], [45.8, 91.8], [40.3, 70.3], [14.9, 84.2], [29.5, 59.3], [12.1, 52.9], [28.3, 43.9], [13.4, 23.8], [37.3, 31.4]];   // next.css の --star と同じ形
+  var PAPER = {}; ["pink", "butter"].forEach(function (n) { PAPER[n] = new Image(); PAPER[n].src = "buffet/scene/" + n + ".webp"; });
+  function cover(c, im, x, y, w, h) { if (!im.naturalWidth) return; var k = Math.max(w / im.naturalWidth, h / im.naturalHeight); c.drawImage(im, x + (w - im.naturalWidth * k) / 2, y + (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); }
   function makeCard() {
     var W = 1000, H = 1400, cv = el("canvas"), c = cv.getContext("2d"); cv.width = W; cv.height = H;
-    c.fillStyle = PINK; c.fillRect(0, 0, W, H);
-    c.fillStyle = BUTTER; c.beginPath(); STAR.forEach(function (p) { c.lineTo(W / 2 + (p[0] - 50) * 12.4, 760 + (p[1] - 50) * 12.4); }); c.closePath(); c.fill();
+    c.fillStyle = PINK; c.fillRect(0, 0, W, H); cover(c, PAPER.pink, 0, 0, W, H);
+    c.save(); c.fillStyle = BUTTER; c.beginPath(); STAR.forEach(function (p) { c.lineTo(W / 2 + (p[0] - 50) * 12.4, 760 + (p[1] - 50) * 12.4); }); c.closePath();
+    c.shadowColor = "rgba(110,14,58,.62)"; c.shadowBlur = 10; c.shadowOffsetX = 34; c.shadowOffsetY = 26; c.fill(); c.shadowColor = "transparent"; c.clip(); cover(c, PAPER.butter, -120, 120, 1240, 1280); c.restore();
     return Promise.all([document.fonts.load('900 90px "Archivo"', "MY CHARM SET"), document.fonts.load('900 40px "Noto Sans JP"', "世界に1本だけ")]).catch(function () {}).then(function () {
       c.fillStyle = RED; c.textAlign = "left"; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = "-5px"; if ("fontStretch" in c) c.fontStretch = "expanded";
       c.font = '900 112px "Archivo",sans-serif'; c.fillText("MY", 56, 158); c.fillText("CHARM SET", 56, 254);
       var s = B.flatSize(), k = Math.min(960 / s.h, 900 / s.w); c.save(); c.translate((W - s.w * k) / 2, 285); c.scale(k, k);
-      return B.drawFlat(c);
+      c.shadowColor = "rgba(90,10,40,.42)"; c.shadowBlur = 14; c.shadowOffsetX = 16; c.shadowOffsetY = 16; return B.drawFlat(c);
     }).then(function () {
       c.restore(); c.fillStyle = RED; c.font = '900 36px "Noto Sans JP",sans-serif'; if ("letterSpacing" in c) c.letterSpacing = "0px"; c.textAlign = "left"; c.fillText("世界に1本だけ", 58, H - 58);
       c.textAlign = "right"; if ("letterSpacing" in c) c.letterSpacing = "-2px"; c.font = '900 44px "Archivo",sans-serif'; c.fillText("CHARMIX", W - 56, H - 58);

@@ -17,11 +17,15 @@
   <!-- 入口 -->
   <section class="nx-enter" id="enter" aria-label="入口">
     <h1 class="nx-title"><span>Charm</span> <span>Buffet</span></h1>
-    <p class="nx-price">チャーム 1個 ¥700<br>ベース ¥1,100</p>
-    <div class="nx-star" aria-hidden="true"></div>
+    <div class="nx-set">
+      <picture><source media="(max-width: 760px)" srcset="buffet/scene/scene-sp.webp"><img src="buffet/scene/scene.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture>
+      <div class="nx-stage">
+        <img class="nx-lid" src="buffet/scene/lid-open.webp" alt="">
+        <button class="nx-dome" id="dome" type="button" aria-label="ふたを開ける"><img src="buffet/scene/lid-closed.webp" alt=""></button>
+        <i class="nx-plate" id="plate"></i>
+      </div>
+    </div>
     <div class="nx-pile" id="pile" aria-hidden="true"></div>
-    <div class="nx-plate" id="plate" aria-hidden="true"></div>
-    <button class="nx-dome" id="dome" type="button" aria-label="ふたを開ける"></button>
     <button class="nx-cta" id="enterGo" type="button">チャームビュッフェを始める</button>
   </section>
 
@@ -143,7 +147,7 @@
 
   <script>
     window.CHARMIX_PROTO = true;   // 試作：お届け先の入力と決済に進まない
-    window.CHARMIX_THEME = { soft: "#f8f5ee", card: "transparent", tray: "#f284b5", trayLine: "#f284b5", well: "#f7a9cb", wellOn: "#f0de80", wellLine: "#f7a9cb" };
+    window.CHARMIX_THEME = { paper: "buffet/scene/paper.webp", soft: "#f8f5ee", card: "transparent", tray: "#f284b5", trayLine: "#f284b5", well: "#f7a9cb", wellOn: "#f0de80", wellLine: "#f7a9cb" };
   </script>
   <script src="data.js"></script>
   <script src="buffet/config.js"></script>
